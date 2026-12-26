@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>일당계산기</title>
+<meta name="description" content="일한 날과 일당만 적으면 한 달 합계가 나와요.">
+<meta name="robots" content="noindex">
+<meta name="format-detection" content="telephone=no,date=no">
+<meta name="theme-color" content="#f3f5f9">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="일당계산기">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-180.png">
+<style>
+:root{color-scheme:light;--blue:#2563dc;--deep:#1b51ba;--pale:#dce9fd;--ink:#15181e;--mute:#565e6b;--line:#e8ebf1;--bg:#f3f5f9;--red:#b32a18;--sun:#c22f1c;--sat:#1f5fbf;--up:#0b7a4b;--sh:0 2px 12px rgba(30,50,90,.08)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;font-variant-numeric:tabular-nums;overflow:hidden;word-break:keep-all;overflow-wrap:break-word;-webkit-text-size-adjust:100%}
+button,input,select{font:inherit;color:inherit}
+button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #8db4fb;outline-offset:2px}
+h1,h2,p{margin:0}
+#app{height:100vh;height:100dvh;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+.strip{flex:none;display:block;width:100%;padding:9px 16px;background:#fff1df;color:#6b3a06;font-size:13.5px;line-height:1.4;text-align:left}
+.strip b{text-decoration:underline;text-underline-offset:2px}
+.view{flex:1;min-height:0;display:none;flex-direction:column}
+[data-tab=rec] #rec,[data-tab=year] #side,[data-tab=bak] #bak{display:flex}
+.head{flex:none;display:flex;align-items:center;justify-content:space-between;padding:10px 12px 2px}
+.arrow{width:44px;height:44px;display:grid;place-items:center;flex:none}
+.arrow svg{width:34px;height:34px;padding:8px;border-radius:50%;background:var(--blue);color:#fff}
+.title{font-size:23px;font-weight:700;letter-spacing:-.5px;height:44px;padding:0 10px;display:flex;align-items:center;gap:6px}
+.title svg{width:14px;height:14px;color:var(--mute)}
+svg{fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round;display:block}
+.tools{flex:none;display:flex;align-items:center;gap:8px;padding:4px 10px 10px}
+.seg{display:flex;padding:4px;border-radius:14px;background:#fff;box-shadow:var(--sh);margin-right:auto}
+.seg button{height:40px;padding:0 17px;border-radius:10px;font-size:15px;font-weight:600;color:var(--mute)}
+.seg [aria-pressed=true]{background:var(--blue);color:#fff}
+.soft{height:46px;padding:0 15px;border-radius:12px;background:var(--pale);color:var(--deep);font-size:15px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+.soft svg{width:18px;height:18px}
+.scroll{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:0 10px 10px;display:flex;flex-direction:column;gap:10px}
+.card{background:#fff;border-radius:18px;box-shadow:var(--sh)}
+#calCard{padding:12px 6px 8px;flex:none}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.wd{padding-bottom:6px;font-size:13px;font-weight:600;text-align:center;color:var(--mute)}
+.sun{color:var(--sun)}.sat{color:var(--sat)}
+.day{height:clamp(50px,7.4vh,62px);border-radius:11px;padding-top:6px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:16px;font-weight:600;line-height:20px}
+.day small{font-size:11.5px;line-height:16px;letter-spacing:-.5px;color:var(--ink);white-space:nowrap}
+.day.on{background:var(--pale)}
+.day.today span{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+.day.sel{background:var(--blue);color:#fff}.day.sel small{color:#fff}
+#dayCard{padding:14px 16px;flex:none}
+.dlabel{font-size:15px;font-weight:500;color:var(--mute)}
+.damt{font-size:28px;font-weight:700;letter-spacing:-.8px;line-height:1.3}
+.damt.none{font-size:20px;font-weight:600;color:var(--mute);line-height:36px}
+.row{display:flex;gap:8px;margin-top:10px}
+.main{flex:1;height:50px;border-radius:12px;background:var(--blue);color:#fff;font-size:17px;font-weight:700;width:100%}
+#impB .main{flex:none}
+.main:disabled{opacity:.45;cursor:default}
+.del{height:50px;padding:0 24px;border-radius:12px;background:#fdecea;color:var(--red);font-size:16px;font-weight:600;white-space:nowrap}
+#list{padding:2px 16px;flex:none}
+.li{display:flex;align-items:center;width:100%;min-height:52px;border-bottom:1px solid var(--line);font-size:16px;font-weight:500;text-align:left}
+.li:last-child{border:0}
+.li b{margin-left:auto;font-size:18px}
+.li svg{width:16px;height:16px;margin-left:8px;color:#a3abb8}
+.empty{padding:36px 8px;text-align:center;color:var(--mute)}
+.sum{flex:none;margin:0 10px 10px;padding:13px 18px;border-radius:18px;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sum div{font-size:14px;line-height:1.45}
+.sum strong{font-size:clamp(21px,6.6vw,27px);letter-spacing:-.8px;white-space:nowrap}
+nav{flex:none;display:grid;grid-template-columns:repeat(3,1fr);background:#fff;padding-bottom:env(safe-area-inset-bottom)}
+nav button{height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:13px;font-weight:600;color:#626a77;position:relative}
+nav svg{width:23px;height:23px}
+nav [aria-current]{color:var(--blue)}
+nav .dot::after{content:"";position:absolute;top:8px;left:calc(50% + 12px);width:9px;height:9px;border-radius:50%;background:#d9480f}
+.hero{flex:none;padding:14px 18px;border-radius:18px;background:var(--blue);color:#fff;font-size:14px}
+.hero p{display:flex;justify-content:space-between}
+.hero strong{display:block;font-size:33px;letter-spacing:-1px;line-height:1.3}
+.key{flex:none;display:flex;align-items:center;gap:14px;padding:0 6px;font-size:13px;color:var(--mute);margin-bottom:-4px}
+.key span{display:flex;align-items:center;gap:6px}.key span:last-child{margin-left:auto}
+.key i{width:14px;height:10px;border-radius:2px;background:var(--blue)}.key .p{height:6px;background:#b9c5d8}
+#months{padding:0 12px;flex:none}
+.mo{display:flex;align-items:center;gap:8px;width:100%;height:46px;border-bottom:1px solid var(--line);text-align:left}
+.mo:last-child{border:0}
+.mo>:first-child{width:34px;font-size:15px;font-weight:600}
+.bars{flex:1;display:flex;flex-direction:column;gap:3px}
+.bars i{display:block;height:11px;border-radius:0 3px 3px 0;background:var(--blue)}.bars .p{height:6px;background:#b9c5d8}
+.mo b{width:84px;text-align:right;font-size:15px;letter-spacing:-.4px}
+.mo em{width:78px;text-align:right;font-style:normal;font-size:13.5px;font-weight:600;letter-spacing:-.4px;color:var(--mute)}
+em.up{color:var(--up)!important}em.dn{color:var(--red)!important}
+.big{font-size:24px;font-weight:700;padding:14px 8px 0}
+.note{padding:16px 18px;border-radius:18px;background:#fff1df}
+.note b{font-size:19px;display:block}.note p{font-size:15px;margin-top:2px}
+.sec{font-size:15px;font-weight:600;color:var(--blue);padding:8px 8px 0;margin-bottom:-2px}
+.it{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}
+.it:last-child{border:0}.it>div{flex:1}.it b{font-size:17px;font-weight:600;display:block}
+.it p{font-size:14px;color:var(--mute)}
+.it select{width:100%;max-width:190px;height:44px;margin-top:4px;padding:0 10px;border:0;border-radius:10px;background:var(--bg);font-size:16px}
+.it .soft.p{background:var(--blue);color:#fff}
+.pad{padding:0 16px}
+.help{padding:0 16px;flex:none;font-size:15px}.help summary{min-height:50px;display:flex;align-items:center;font-weight:600;font-size:16px;cursor:pointer;list-style:none}.help summary::-webkit-details-marker{display:none}.help summary::after{content:"보기";margin-left:auto;color:var(--deep);font-size:15px}.help[open] summary::after{content:"접기"}
+.help ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}.help p{padding:10px 0 16px;color:var(--mute)}
+dialog{border:0;padding:0;color:inherit;background:#fff;width:100%;max-width:none;margin:auto 0 0;border-radius:22px 22px 0 0;max-height:94vh;max-height:94dvh;overflow-y:auto;overscroll-behavior:contain}
+dialog::backdrop{background:rgba(15,22,38,.45)}
+.sh{padding:14px 20px calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:16px}
+.sh header{display:flex;align-items:center;justify-content:space-between;margin-right:-12px}
+.sh h2{font-size:21px}
+.x{width:44px;height:44px;display:grid;place-items:center}.x svg{width:22px;height:22px}
+.form{display:flex;flex-direction:column;gap:14px}
+.lab{font-size:15px;font-weight:600;color:var(--mute);display:block;margin-bottom:6px}
+.date{position:relative;height:56px;padding:0 16px;border-radius:14px;background:var(--bg);display:flex;align-items:center;justify-content:space-between;font-size:20px;font-weight:600;color:var(--blue)}
+.date svg{width:24px;height:24px}
+.date input{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;cursor:pointer;font-size:16px;-webkit-appearance:none;appearance:none}
+.date:focus-within{outline:3px solid #8db4fb}
+.amt{display:flex;align-items:baseline;gap:8px;padding:12px 16px;border-radius:14px;background:var(--bg);font-size:22px;font-weight:600}
+.amt input{flex:1;width:100%;border:0;outline:0;background:none;font-size:38px;font-weight:700;letter-spacing:-1px;text-align:right;padding:0}
+.amt:focus-within{outline:3px solid #8db4fb}
+.msg{font-size:15px;color:var(--mute)}.msg.bad{color:var(--red);font-weight:600}
+.done{padding:13px 16px;border-radius:12px;background:var(--blue);color:#fff;font-weight:600}.done.bad{background:#fdecea;color:var(--red)}
+pre{margin:0;padding:16px;border-radius:14px;background:var(--bg);font:inherit;font-size:15px;line-height:1.58;white-space:pre-wrap;max-height:50vh;overflow-y:auto;-webkit-user-select:text;user-select:text}
+.pick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.pick button{height:52px;border-radius:12px;background:var(--bg);font-weight:600}
+.pick .has{background:var(--pale);color:var(--deep)}.pick [aria-current]{background:var(--blue);color:#fff}
+#toast{position:fixed;left:50%;bottom:calc(160px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:14px;max-width:calc(100% - 32px);width:max-content;padding:12px 18px;border-radius:14px;background:#15181e;color:#fff;font-size:15px;z-index:9}
+#toast button{min-height:32px;color:#a9c8ff;font-weight:700;white-space:nowrap}
+#guide{position:fixed;inset:0;z-index:5;background:var(--bg);overflow-y:auto;display:flex;flex-direction:column}
+.gtop{background:var(--blue);color:#fff;padding:calc(26px + env(safe-area-inset-top)) 24px 24px}
+.gcal{display:grid;grid-template-columns:repeat(7,1fr);grid-auto-rows:34px;gap:6px;max-width:420px}
+.gcal i{border-radius:7px;background:#4a80ea}.gcal .w{background:#fff}
+.gtop h1{font-size:31px;letter-spacing:-1px;margin-top:20px}
+.gbody{flex:1;padding:22px 24px}
+.gbody h2{font-size:20px;margin-bottom:16px}
+.gbody ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:16px}
+.gbody li{display:flex;gap:14px}
+.gbody li>i{flex:none;width:36px;height:36px;border-radius:10px;background:var(--blue);color:#fff;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:18px}
+.gbody li b{display:block;font-size:18px;line-height:36px}.gbody li p{font-size:15px;color:var(--mute)}
+.gfoot{padding:8px 24px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:6px}
+.gfoot .main{flex:none;height:56px}
+.plain{height:44px;font-size:15px;font-weight:600;color:var(--mute)}
+.wide{display:none!important}
+#pc{display:none}
+@media(min-width:900px){
+ .wide{display:inline-flex!important}.phone{display:none!important}
+ #app{display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) 420px;max-width:1500px;margin:auto}
+ .strip{grid-column:1/-1}
+ #rec,#bak{grid-row:2;grid-column:1;padding:8px 14px 12px}
+ [data-tab=year] #rec{display:flex}
+ #side{display:flex;grid-row:2;grid-column:2;background:#fff}
+ #side .scroll{padding:0 20px 20px;gap:12px}
+ #pc{display:block;padding:20px 20px 10px;border-bottom:1px solid var(--line)}
+ #months{box-shadow:none;padding:0}.mo{height:36px}
+ nav,#dayCard{display:none}
+ .title{font-size:27px}.head{justify-content:flex-start}
+ #rec .scroll{padding-bottom:12px}
+ #calCard{flex:1;display:flex;flex-direction:column;padding:12px}
+ #days{flex:1;grid-auto-rows:minmax(64px,1fr);gap:6px}
+ .day{height:auto;align-items:flex-start;justify-content:space-between;padding:9px 11px}
+ .day small{align-self:flex-end;font-size:15px;line-height:20px}
+ .day:hover:not(.sel){box-shadow:inset 0 0 0 2px #a9c8ff}
+ dialog{max-width:480px;margin:auto;border-radius:22px}
+ #toast{bottom:32px}
+}
+@media(max-width:350px){.seg button{padding:0 12px}.soft{padding:0 10px}.day small{font-size:10px}}
+</style>
+</head>
+<body data-tab="rec">
+<div id="app">
+ <button class="strip" id="strip" hidden></button>
+
+ <section class="view" id="rec" aria-label="기록">
+  <div class="head">
+   <button class="arrow" data-mv="-1" aria-label="이전 달"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+   <h1><button class="title" id="title"></button></h1>
+   <button class="arrow" data-mv="1" aria-label="다음 달"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div>
+  <div class="tools">
+   <div class="seg"><button data-mode="cal">달력</button><button data-mode="list">리스트</button></div>
+   <button class="soft" id="copyBtn"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2.500"/><path d="M16 8V5.500A1.500 1.500 0 0 0 14.500 4h-9A1.500 1.500 0 0 0 4 5.500v9A1.500 1.500 0 0 0 5.500 16H8"/></svg>전체 복사</button>
+   <button class="soft wide" data-go="bak">백업</button>
+  </div>
+  <div class="scroll">
+   <div class="card" id="calCard">
+    <div class="week wd"><span class="sun">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span class="sat">토</span></div>
+    <div class="week" id="days"></div>
+   </div>
+   <div class="card" id="dayCard" aria-live="polite"></div>
+   <button class="soft phone" id="addBtn" style="flex:none">일당 적기</button>
+   <div class="card" id="list"></div>
+  </div>
+  <div class="sum"><div id="sumL"></div><strong id="sumR"></strong></div>
+ </section>
+
+ <section class="view" id="side" aria-label="연간">
+  <div id="pc"></div>
+  <div class="head">
+   <button class="arrow" data-yr="-1" aria-label="이전 해"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+   <h2 class="title" id="yTitle"></h2>
+   <button class="arrow" data-yr="1" aria-label="다음 해"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div>
+  <div class="scroll">
+   <div class="hero" id="hero"></div>
+   <div class="key"><span><i></i>이 해</span><span><i class="p"></i>전년</span><span>전년 같은 달과 차이</span></div>
+   <div class="card" id="months"></div>
+  </div>
+ </section>
+
+ <section class="view" id="bak" aria-label="백업">
+  <div class="scroll">
+   <div style="display:flex;align-items:center;justify-content:space-between"><h1 class="big">백업</h1><button class="soft wide" data-go="rec">달력으로</button></div>
+   <div class="note" id="bakNote"></div>
+   <h2 class="sec">기록 지키기</h2>
+   <div class="card pad">
+    <div class="it"><div><b id="bakT">백업 파일 저장</b><p id="bakP"></p></div><button class="soft p" id="saveJson">저장</button></div>
+    <div class="it"><div><b>백업 파일 불러오기</b><p>폰을 바꿨거나 기록이 사라졌을 때</p></div><button class="soft" id="loadJson">불러오기</button></div>
+   </div>
+   <details class="card help"><summary>폰을 바꾸거나 잃어버렸을 때</summary><ol><li>새 폰에서 같은 링크를 열고 홈 화면에 추가하세요.</li><li id="helpWhere"></li><li>백업 탭에서 <b>불러오기</b>를 누르고 가장 최근 <b>일당백업</b> 파일을 고르세요.</li></ol><p>마지막으로 백업한 날까지 돌아와요. 그 뒤에 일한 날은 다시 적어 주세요.</p></details>
+   <h2 class="sec">엑셀로 내보내기 (CSV)</h2>
+   <div class="card pad">
+    <div class="it"><div><b><label for="selM">월별</label></b><select id="selM"></select></div><button class="soft" data-csv="m">받기</button></div>
+    <div class="it"><div><b><label for="selY">연도별</label></b><select id="selY"></select></div><button class="soft" data-csv="y">받기</button></div>
+    <div class="it"><div><b>전체 기록</b><p id="allInfo"></p></div><button class="soft" data-csv="a">받기</button></div>
+   </div>
+   <button class="plain phone" id="guideBtn">홈 화면에 추가하는 방법</button>
+   <input type="file" id="file" accept=".json,application/json,text/plain" hidden>
+  </div>
+ </section>
+
+ <nav>
+  <button data-go="rec"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8.500 3v4M15.500 3v4"/></svg>기록</button>
+  <button data-go="year"><svg viewBox="0 0 24 24"><path d="M5 20v-7M12 20V5M19 20v-10"/></svg>연간</button>
+  <button data-go="bak" id="bakTab"><svg viewBox="0 0 24 24"><path d="M12 4v11M7.500 11l4.500 4.500 4.500-4.500M5 20h14"/></svg>백업</button>
+ </nav>
+</div>
+
+<dialog id="edit" aria-label="일당 입력"><div class="sh"><header><h2 id="editT"></h2><button class="x" data-close aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header><div id="editF"></div></div></dialog>
+<dialog id="copy" aria-label="카톡에 붙여넣을 내용"><div class="sh"><header><h2>카톡에 붙여넣을 내용</h2><button class="x" data-close aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header><div class="done" id="copyMsg" role="status"></div><pre id="copyText" tabindex="0"></pre><button class="main" style="flex:none" data-close>확인</button></div></dialog>
+<dialog id="pick" aria-label="연도와 월 고르기"><div class="sh"><header><h2 style="display:flex;align-items:center;gap:4px;margin-left:-8px"><button class="arrow" data-py="-1" aria-label="이전 해"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span id="pickY"></span><button class="arrow" data-py="1" aria-label="다음 해"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></h2><button class="x" data-close aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header><div class="pick" id="pickM"></div><button class="soft" id="goToday">오늘로 가기</button></div></dialog>
+<dialog id="imp" aria-label="백업 불러오기"><div class="sh"><header><h2>백업 불러오기</h2><button class="x" data-close aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header><div id="impB" style="display:flex;flex-direction:column;gap:12px"></div></div></dialog>
+
+<div id="guide" hidden>
+ <div class="gtop"><div class="gcal" id="gcal" aria-hidden="true"></div><h1>일당계산기</h1><p>일한 날과 일당만 적으면 한 달 합계가 나와요.</p></div>
+ <div class="gbody"><h2>적기 전에 홈 화면에 먼저 추가하세요</h2><ol id="gsteps"></ol><p class="msg" id="gwarn" style="margin-top:16px" hidden>여기에 이미 적은 기록은 홈 화면 앱에 안 보일 수 있어요. 백업 탭에서 파일로 저장한 뒤 홈 화면 앱에서 불러오세요.</p></div>
+ <div class="gfoot"><button class="main" id="gmain"></button><button class="plain" id="gskip">그냥 여기서 쓰기</button></div>
+</div>
+<div id="toast" role="status" hidden></div>
+
+<script>
+'use strict';
+{
+/* ───────── 기본 도구 ───────── */
+const $ = id => document.getElementById(id);
+const WK = '일월화수목금토', MIN_Y = 2000, MAX_Y = 2099;
+const p2 = n => String(n).padStart(2, '0');
+const won = n => Number(n).toLocaleString('en-US');
+const iso = (y, m, d) => `${y}-${p2(m)}-${p2(d)}`;
+const dow = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d).getDay(); };
+const show = s => `${s.replace(/-/g, '.')} (${WK[dow(s)]})`;          // 2026.12.26 (토)
+const today = () => { const t = new Date(); return iso(t.getFullYear(), t.getMonth() + 1, t.getDate()); };
+const validDate = s => {
+  if (typeof s !== 'string' || !/^\d{4}-\d\d-\d\d$/.test(s)) return false;
+  const [y, m, d] = s.split('-').map(Number), t = new Date(y, m - 1, d);
+  return y >= MIN_Y && y <= MAX_Y && t.getMonth() === m - 1 && t.getDate() === d;
+};
+const validAmt = n => Number.isSafeInteger(n) && n > 0 && n <= 999999999;
+const signed = n => (n < 0 ? '−' : '+') + won(Math.abs(n));
+const pref = { get(k) { try { return localStorage.getItem('ildang.' + k); } catch { return null; } }, set(k, v) { try { localStorage.setItem('ildang.' + k, v); } catch {} } };
+
+/* ───────── 저장소: IndexedDB ───────── */
+let db = null, broken = false;
+const data = new Map();            // 'YYYY-MM-DD' → {date, amount, updatedAt}
+let lastBackup = 0;
+const openDB = () => new Promise((ok, no) => {
+  const r = indexedDB.open('ildang-calculator', 1);
+  r.onupgradeneeded = () => { r.result.createObjectStore('entries', { keyPath: 'date' }); r.result.createObjectStore('meta'); };
+  r.onsuccess = () => { db = r.result; db.onclose = () => { db = null; }; db.onversionchange = () => { db.close(); db = null; }; ok(db); };
+  r.onerror = () => no(r.error); r.onblocked = () => no(new Error('blocked'));
+});
+// 디스크 기록이 끝난 뒤(oncomplete)에만 성공으로 처리. 연결이 끊겼으면 한 번 다시 연결
+async function tx(mode, work, again = true) {
+  try {
+    if (!db) await openDB();
+    return await new Promise((ok, no) => {
+      const t = db.transaction(['entries', 'meta'], mode, mode === 'readwrite' ? { durability: 'strict' } : undefined);
+      let out; t.oncomplete = () => ok(out && 'result' in out ? out.result : out);
+      t.onabort = t.onerror = () => no(t.error || new Error('저장 실패'));
+      out = work(t.objectStore('entries'), t.objectStore('meta'));
+    });
+  } catch (e) {
+    if (!again || e?.name === 'QuotaExceededError') throw e;
+    try { db?.close(); } catch {} db = null;
+    return tx(mode, work, false);
+  }
+}
+async function load() {
+  const rows = await tx('readonly', e => e.getAll());
+  lastBackup = (await tx('readonly', (e, m) => m.get('lastBackup'))) || 0;
+  data.clear(); for (const r of rows) if (validDate(r.date) && validAmt(r.amount)) data.set(r.date, r);
+}
+const bc = 'BroadcastChannel' in self ? new BroadcastChannel('ildang') : null;
+if (bc) bc.onmessage = async () => { try { await load(); render(); } catch {} };
+// puts: [{date, amount}], dels: [date], wipe: 전부 지우고 넣기 — 한 번에 처리되므로 중간에 끊겨도 기존 기록이 남음
+async function commit(puts, dels = [], wipe = false) {
+  const now = Date.now(), rows = puts.map(r => ({ date: r.date, amount: r.amount, updatedAt: r.updatedAt || now }));
+  await tx('readwrite', e => { if (wipe) e.clear(); for (const d of dels) e.delete(d); for (const r of rows) e.put(r); });
+  if (wipe) data.clear(); for (const d of dels) data.delete(d); for (const r of rows) data.set(r.date, r);
+  bc?.postMessage(1);
+  if (rows.length) try { navigator.storage?.persist?.().catch(() => {}); } catch {}
+}
+
+/* ───────── 계산 ───────── */
+const sorted = () => [...data.values()].sort((a, b) => a.date < b.date ? -1 : 1);
+const rowsOf = pre => sorted().filter(r => r.date.startsWith(pre));
+const total = rows => rows.reduce((s, r) => s + r.amount, 0);
+const firstMonth = () => { let f = ''; for (const k of data.keys()) if (!f || k < f) f = k; return f.slice(0, 7); };
+// 전년 같은 달과 비교. 이번 달은 전년도 '같은 날짜까지'만 비교
+function month(y, m) {
+  const ym = `${y}-${p2(m)}`, py = `${y - 1}-${p2(m)}`, rows = rowsOf(ym), prev = rowsOf(py), t = today(), cur = t.slice(0, 7);
+  let base = prev;
+  if (ym === cur) { const cut = [t.slice(8), rows.length ? rows[rows.length - 1].date.slice(8) : ''].sort()[1]; base = prev.filter(r => r.date.slice(8) <= cut); }
+  const f = firstMonth(), can = !!f && py >= f && (ym <= cur || rows.length > 0);
+  return { rows, sum: total(rows), prevSum: total(base), diff: can ? total(rows) - total(base) : null, cur: ym === cur };
+}
+
+/* ───────── 화면 상태 ───────── */
+const T0 = today();
+const S = { y: +T0.slice(0, 4), m: +T0.slice(5, 7), sel: T0, tab: 'rec', mode: pref.get('mode') === 'list' ? 'list' : 'cal' };
+let shownDay = T0, pickYear = S.y;
+const wide = matchMedia('(min-width:900px)');
+const CHEV = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
+const col = s => ['sun', '', '', '', '', '', 'sat'][dow(s)];
+
+function goMonth(y, m, sel) {
+  if (y < MIN_Y || y > MAX_Y) return;
+  S.y = y; S.m = m; const t = today(), ym = `${y}-${p2(m)}`;
+  S.sel = sel || (t.startsWith(ym) ? t : null); render();
+}
+function render() {
+  document.body.dataset.tab = S.tab;
+  document.querySelectorAll('nav button').forEach(b => b.dataset.go === S.tab ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+  renderRec(); renderYear(); renderBak(); renderStrip(); pcForm.open(S.sel || defaultDate());
+}
+function defaultDate() { const t = today(), ym = `${S.y}-${p2(S.m)}`; return t.startsWith(ym) ? t : ym + '-01'; }
+function renderRec() {
+  const { y, m, sel } = S, M = month(y, m), t = today();
+  $('title').innerHTML = `${y}년 ${m}월<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg>`;
+  $('title').setAttribute('aria-label', `${y}년 ${m}월, 다른 달 고르기`);
+  document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === S.mode));
+  const cal = S.mode === 'cal';
+  $('calCard').hidden = $('dayCard').hidden = !cal; $('list').hidden = $('addBtn').hidden = cal;
+  const lead = new Date(y, m - 1, 1).getDay(), n = new Date(y, m, 0).getDate();
+  let h = '<span></span>'.repeat(lead);
+  for (let d = 1; d <= n; d++) {
+    const k = iso(y, m, d), r = data.get(k);
+    h += `<button class="day ${col(k)}${r ? ' on' : ''}${k === t ? ' today' : ''}${k === sel ? ' sel' : ''}" data-d="${k}" aria-pressed="${k === sel}" aria-label="${show(k)} ${r ? won(r.amount) + '원' : '기록 없음'}"><span>${d}</span><small>${r ? won(r.amount) : ''}</small></button>`;
+  }
+  $('days').innerHTML = h;
+  const r = sel && data.get(sel);
+  $('dayCard').innerHTML = !sel ? '<p class="msg">날짜를 누르면 그날 일당이 여기에 나와요.</p>'
+    : `<div class="dlabel">${show(sel)}</div><div class="damt${r ? '' : ' none'}">${r ? won(r.amount) + '원' : '기록 없음'}</div><div class="row">${r ? '<button class="main" data-edit>금액 수정</button><button class="del" data-del>삭제</button>' : '<button class="main" data-edit>이 날 일당 입력</button>'}</div>`;
+  $('list').innerHTML = M.rows.length ? M.rows.slice().reverse().map(r => `<button class="li" data-row="${r.date}"><span class="${col(r.date)}">${show(r.date)}</span><b>${won(r.amount)}원</b>${CHEV}</button>`).join('') : `<p class="empty">${m}월에는 아직 적은 일당이 없어요.</p>`;
+  $('sumL').innerHTML = `${m}월 근무 <b>${M.rows.length}일</b><br>` + (M.diff === null ? '작년 비교 기록 없음' : `${y === +t.slice(0, 4) ? '작년' : y - 1 + '년'} ${M.cur ? '이맘때' : m + '월'}보다 ${signed(M.diff)}원`);
+  $('sumR').textContent = won(M.sum) + '원';
+}
+function renderYear() {
+  const y = S.y, ms = Array.from({ length: 12 }, (_, i) => month(y, i + 1)), nowY = +today().slice(0, 4);
+  const sum = ms.reduce((s, x) => s + x.sum, 0), days = ms.reduce((s, x) => s + x.rows.length, 0);
+  const cmp = ms.filter(x => x.diff !== null), diff = cmp.reduce((s, x) => s + x.diff, 0);
+  const need = y === nowY ? +today().slice(5, 7) : 12;
+  const label = cmp.length < need ? '작년 기록이 있는 달끼리 비교' : y === nowY ? '작년 이맘때보다' : `${y - 1}년보다`;
+  $('yTitle').textContent = y + '년';
+  $('hero').innerHTML = `<p><span>${y === nowY ? '올해' : y + '년'} 누적</span><span>근무 ${days}일</span></p><strong>${won(sum)}원</strong><span>${cmp.length ? `${label} <b>${signed(diff)}원</b>` : '작년 비교 기록 없음'}</span>`;
+  const max = Math.max(1, ...ms.map(x => Math.max(x.sum, x.prevSum)));
+  $('months').innerHTML = ms.map((x, i) => `<button class="mo" data-m="${i + 1}" aria-label="${i + 1}월 ${won(x.sum)}원${x.diff === null ? '' : ', 전년보다 ' + signed(x.diff) + '원'}"><span>${i + 1}월</span><span class="bars"><i style="width:${x.sum / max * 100}%"></i><i class="p" style="width:${x.prevSum / max * 100}%"></i></span><b>${won(x.sum)}</b><em class="${x.diff === null || !x.diff ? '' : x.diff > 0 ? 'up' : 'dn'}">${x.diff === null ? '–' : signed(x.diff)}</em></button>`).join('');
+}
+const ago = ts => Math.max(0, Math.floor((Date.now() - ts) / 864e5));
+const changed = () => { for (const r of data.values()) if (r.updatedAt > lastBackup) return true; return false; };
+const due = () => data.size > 0 && (lastBackup ? ago(lastBackup) >= 7 && changed() : data.size >= 5);
+function renderBak() {
+  const n = data.size;
+  $('bakNote').innerHTML = `<b>${lastBackup ? `마지막 백업 ${ago(lastBackup) ? ago(lastBackup) + '일 전' : '오늘'}` : '아직 백업한 적이 없어요'}</b><p>기록은 이 기기에만 있어요. 폰을 잃어버려도 되찾을 수 있게 일주일에 한 번 백업하세요.</p>`;
+  $('bakTab').classList.toggle('dot', due());
+  const ms = [...new Set([...data.keys()].map(k => k.slice(0, 7)))].sort().reverse(), ys = [...new Set(ms.map(k => k.slice(0, 4)))];
+  const keep = (el, list, f, want) => { const v = list.includes(el.value) ? el.value : want; el.innerHTML = list.length ? list.map(k => `<option value="${k}">${f(k)}</option>`).join('') : '<option value="">기록 없음</option>'; if (list.includes(v)) el.value = v; };
+  keep($('selM'), ms, k => `${k.slice(0, 4)}년 ${+k.slice(5)}월`, `${S.y}-${p2(S.m)}`); keep($('selY'), ys, k => k + '년', String(S.y));
+  $('allInfo').textContent = n ? `처음부터 지금까지 ${won(n)}일` : '아직 기록이 없어요';
+  document.querySelectorAll('[data-csv],#saveJson').forEach(b => b.disabled = !n);
+}
+
+/* ───────── 입력·수정 (폰: 아래 창 / PC: 오른쪽) ───────── */
+function makeForm(box, id, done) {
+  box.innerHTML = `<form class="form" novalidate><div><span class="lab">날짜</span><div class="date"><span class="dt"></span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8.500 3v4M15.500 3v4"/></svg><input type="date" aria-label="날짜" min="${MIN_Y}-01-01" max="${MAX_Y}-12-31"></div></div>
+<div><label class="lab" for="${id}">일당</label><div class="amt"><input id="${id}" inputmode="numeric" autocomplete="off" placeholder="0"><span>원</span></div></div><p class="msg" role="status"></p>
+<div class="row" style="margin:0"><button class="main" type="submit">저장</button><button class="del" type="button">삭제</button></div></form>`;
+  const q = s => box.querySelector(s), form = q('form'), di = q('[type=date]'), am = q('.amt input'), msg = q('.msg'), del = q('.del'), go = q('.main');
+  let orig = null, date = '', touched = false, busy = false;
+  const num = () => Number(am.value.replace(/\D/g, ''));
+  const say = (t, bad) => { msg.textContent = t; msg.className = 'msg' + (bad ? ' bad' : ''); msg.hidden = !t; };
+  const suggest = d => { let b = null; for (const r of data.values()) if (r.date < d && (!b || r.date > b.date)) b = r; if (!b) for (const r of data.values()) if (!b || r.date > b.date) b = r; return b; };
+  const paint = () => {
+    q('.dt').textContent = show(date); di.value = date; del.hidden = !orig; go.textContent = '저장';
+    const hit = data.get(date);
+    if (hit && date !== orig) { say(`이 날에는 이미 ${won(hit.amount)}원이 적혀 있어요. 저장하면 새 금액으로 바뀌어요.`, true); go.textContent = '바꿔서 저장'; }
+    else say(!orig && am.value && !touched ? '지난번 일당을 미리 채웠어요. 다르면 고쳐 주세요.' : '');
+  };
+  const api = {
+    open(d) {
+      // 입력하던 중에 화면이 다시 그려져도 쓰던 금액을 지우지 않음
+      if (d === date && touched) return;
+      date = d; const r = data.get(d); orig = r ? d : null; touched = false;
+      const a = r ? r.amount : suggest(d)?.amount; am.value = a ? won(a) : ''; paint();
+    },
+    reset() { touched = false; date = ''; },
+    focus() { am.focus(); am.select(); }
+  };
+  di.addEventListener('click', () => { try { di.showPicker?.(); } catch {} });
+  di.addEventListener('change', () => { if (validDate(di.value)) { date = di.value; touched = true; } paint(); });
+  am.addEventListener('focus', () => setTimeout(() => am.select(), 0));
+  am.addEventListener('input', () => { const s = am.value.replace(/\D/g, '').replace(/^0+/, '').slice(0, 9); am.value = s ? won(s) : ''; touched = true; paint(); });
+  form.addEventListener('submit', async e => {
+    e.preventDefault(); if (busy) return;
+    const amount = num(); if (!validAmt(amount)) { say('일당 금액을 적어 주세요.', true); am.focus(); return; }
+    busy = go.disabled = true; const d = date, old = orig, before = [d, old].filter((k, i, a) => k && a.indexOf(k) === i).map(k => data.get(k)).filter(Boolean);
+    try {
+      await commit([{ date: d, amount }], old && old !== d ? [old] : []);
+      api.reset(); am.blur(); done(d);
+      toast(`${show(d)} ${won(amount)}원 저장했어요`, before.some(r => r.date !== d || r.amount !== amount) ? async () => { await commit(before, before.some(r => r.date === d) ? [] : [d]); render(); } : null);
+    } catch (err) { say('저장하지 못했어요. 저장 공간을 확인하고 다시 눌러 주세요.', true); }
+    busy = go.disabled = false;
+  });
+  del.addEventListener('click', async () => { if (orig && await remove(orig)) { const d = orig; api.reset(); done(d); } });
+  return api;
+}
+async function remove(d) {
+  const r = data.get(d); if (!r) return false;
+  try { await commit([], [d]); } catch { toast('삭제하지 못했어요. 다시 눌러 주세요.'); return false; }
+  toast(`${show(d)} 기록을 지웠어요`, async () => { await commit([r]); render(); });
+  return true;
+}
+const after = d => { $('edit').close(); goMonth(+d.slice(0, 4), +d.slice(5, 7), d); };
+const sheet = makeForm($('editF'), 'amtA', after), pcForm = makeForm($('pc'), 'amtB', after);
+function edit(d) {
+  if (broken) return toast('이 브라우저에서는 저장할 수 없어요.');
+  if (wide.matches) { S.sel = d; render(); pcForm.focus(); return; }
+  sheet.reset(); sheet.open(d); $('editT').textContent = data.has(d) ? '일당 수정' : '일당 입력'; $('edit').showModal(); sheet.focus();
+}
+
+/* ───────── 카톡 복사 ───────── */
+function kakao(y, m) {
+  const rows = rowsOf(`${y}-${p2(m)}`);
+  return `[${y}년 ${m}월 일당]\n${rows.map(r => `${show(r.date)} ${won(r.amount)}원`).join('\n')}\n────────────\n근무 ${rows.length}일\n합계 ${won(total(rows))}원`;
+}
+async function copyText(t) {
+  try { await navigator.clipboard.writeText(t); return true; } catch {}
+  const a = document.createElement('textarea'); a.value = t; a.readOnly = true; a.style.cssText = 'position:fixed;top:0;opacity:0;font-size:16px';
+  document.body.append(a); a.select(); a.setSelectionRange(0, t.length);
+  let ok = false; try { ok = document.execCommand('copy'); } catch {} a.remove(); return ok;
+}
+$('copyBtn').onclick = async () => {
+  if (!rowsOf(`${S.y}-${p2(S.m)}`).length) return toast(`${S.m}월에는 복사할 기록이 없어요.`);
+  const t = kakao(S.y, S.m), ok = await copyText(t);
+  $('copyText').textContent = t; $('copyMsg').className = 'done' + (ok ? '' : ' bad');
+  $('copyMsg').textContent = ok ? '복사했어요. 카톡에 붙여넣으세요.' : '자동 복사가 막혔어요. 아래 글을 길게 눌러 복사해 주세요.';
+  $('copy').showModal();
+};
+
+/* ───────── 파일 내보내기·불러오기 ───────── */
+const UA = navigator.userAgent, IOS = /iP(hone|ad|od)/.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const ANDROID = /Android/i.test(UA);
+const KAKAO = /KAKAOTALK/i.test(UA), PHONE = IOS || /Android/i.test(UA);
+// 아이폰은 공유 창(파일에 저장), 그 밖은 바로 다운로드. 저장했으면 true
+async function saveFile(name, text, type, drive) {
+  const blob = new Blob([text], { type });
+  if ((IOS || (ANDROID && drive)) && navigator.canShare) {
+    const f = new File([blob], name, { type });
+    if (navigator.canShare({ files: [f] })) {
+      try { await navigator.share({ files: [f] }); return true; } catch (e) { if (e.name === 'AbortError') return false; }
+    }
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000); return true;
+}
+const inApp = () => KAKAO && (toast('카톡 안에서는 파일을 저장할 수 없어요. 사파리나 크롬으로 열어 주세요.'), true);
+$('bakT').textContent = IOS ? '아이클라우드에 백업' : ANDROID ? '구글 드라이브에 백업' : '백업 파일 저장';
+$('bakP').textContent = IOS ? "'파일에 저장'을 고르고 iCloud Drive에 저장하세요" : ANDROID ? "뜨는 창에서 '드라이브'를 고르세요" : '받은 파일을 이메일이나 드라이브에도 보관하세요';
+$('saveJson').textContent = PHONE ? '백업' : '저장';
+$('helpWhere').textContent = IOS ? '예전과 같은 Apple 계정으로 로그인하면 파일 앱의 iCloud Drive에 백업 파일이 있어요.' : ANDROID ? '예전과 같은 구글 계정으로 로그인하고 드라이브 앱에서 백업 파일을 내려받으세요.' : '이메일이나 드라이브에 보관한 백업 파일을 내려받으세요.';
+$('saveJson').onclick = async () => {
+  if (inApp()) return;
+  const rows = sorted(), at = Date.now();
+  const text = JSON.stringify({ app: 'ildang-calculator', version: 1, exportedAt: new Date(at).toISOString(), count: rows.length, total: total(rows), entries: rows.map(r => ({ date: r.date, amount: r.amount })) }, null, 1);
+  // 안드로이드 크롬은 .json 공유를 막아서 같은 내용을 .txt로 드라이브에 보냄. 불러오기는 둘 다 됨
+  const ext = ANDROID ? 'txt' : 'json';
+  if (!await saveFile(`일당백업_${today()}.${ext}`, text, ANDROID ? 'text/plain' : 'application/json', true)) return toast('백업하지 않았어요');
+  try { await tx('readwrite', (e, m) => { m.put(at, 'lastBackup'); }); lastBackup = at; } catch {}
+  render(); toast(`${rows.length}일치 기록을 백업 파일로 만들었어요`);
+};
+document.querySelectorAll('[data-csv]').forEach(b => b.onclick = async () => {
+  if (inApp()) return;
+  const k = b.dataset.csv, pre = k === 'm' ? $('selM').value : k === 'y' ? $('selY').value : '', rows = rowsOf(pre); if (!rows.length) return;
+  const text = '\uFEFF' + ['날짜,일당', ...rows.map(r => `${show(r.date)},${r.amount}`), `합계,${total(rows)}`, `근무 일수,${rows.length}`].join('\r\n') + '\r\n';
+  if (await saveFile(`일당_${pre || '전체'}.csv`, text, 'text/csv')) toast('엑셀 파일(CSV)을 만들었어요');
+});
+$('loadJson').onclick = () => { $('file').value = ''; $('file').click(); };
+$('file').onchange = async () => {
+  const f = $('file').files[0]; if (!f) return;
+  const fail = t => { $('impB').innerHTML = `<p class="msg bad">${t}</p><p class="msg">지금 기록은 그대로예요.</p>`; $('imp').showModal(); };
+  let rows;
+  try {
+    const j = JSON.parse((await f.text()).replace(/^\uFEFF/, ''));
+    if (j.app !== 'ildang-calculator' || !Array.isArray(j.entries)) return fail('일당계산기 백업 파일이 아니에요. 이름이 일당백업으로 시작하는 파일을 골라 주세요.');
+    if (j.entries.some(r => !r || !validDate(r.date) || !validAmt(r.amount)) || (j.count !== undefined && j.count !== j.entries.length)) return fail('백업 파일이 손상됐어요. 다른 백업 파일을 골라 주세요.');
+    rows = [...new Map(j.entries.map(r => [r.date, { date: r.date, amount: r.amount }])).values()].sort((a, b) => a.date < b.date ? -1 : 1);
+  } catch { return fail('파일을 읽지 못했어요. 백업한 파일이 맞는지 확인해 주세요.'); }
+  if (!rows.length) return fail('백업 파일에 기록이 없어요.');
+  const fresh = rows.filter(r => !data.has(r.date)), clash = rows.filter(r => data.has(r.date) && data.get(r.date).amount !== r.amount).length;
+  const info = `<p>백업 파일에 <b>${won(rows.length)}일</b>, ${won(total(rows))}원이 있어요.<br>${show(rows[0].date)} ~ ${show(rows[rows.length - 1].date)}</p>`;
+  $('impB').innerHTML = !data.size ? info + '<button class="main" data-imp="add">불러오기</button>'
+    : info + `<p class="msg">지금 이 기기에는 ${won(data.size)}일이 있어요.</p><button class="main" data-imp="add">없는 날만 더하기 (${won(fresh.length)}일)</button><p class="msg">${clash ? `금액이 다른 ${won(clash)}일은 지금 금액을 그대로 둬요.` : '지금 기록은 그대로 있어요.'}</p><button class="del" data-imp="all">전부 백업 파일로 바꾸기</button><p class="msg">지금 기록은 지워지고 백업 파일 내용만 남아요.</p>`;
+  $('impB').querySelectorAll('[data-imp]').forEach(b => b.onclick = async () => {
+    const all = b.dataset.imp === 'all', before = sorted(); b.disabled = true;
+    try { await commit(all ? rows : fresh, [], all); } catch { return fail('불러오지 못했어요. 저장 공간을 확인하고 다시 해 주세요.'); }
+    $('imp').close(); S.tab = 'rec'; const last = rows[rows.length - 1].date; pcForm.reset(); goMonth(+last.slice(0, 4), +last.slice(5, 7), last);
+    toast(`${won(all ? rows.length : fresh.length)}일치 기록을 불러왔어요`, before.length ? async () => { await commit(before, [], true); render(); } : null);
+  });
+  $('imp').showModal();
+};
+
+/* ───────── 알림·안내 ───────── */
+let tid;
+function toast(t, undo) {
+  const el = $('toast'); el.textContent = t; clearTimeout(tid);
+  if (undo) { const b = document.createElement('button'); b.textContent = '되돌리기'; b.onclick = async () => { el.hidden = true; try { pcForm.reset(); await undo(); } catch { toast('되돌리지 못했어요.'); } }; el.append(b); }
+  el.hidden = false; tid = setTimeout(() => { el.hidden = true; }, undo ? 7000 : 3500);
+}
+const installed = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+let prompt = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); prompt = e; if (!$('guide').hidden) guide(); });
+function renderStrip() {
+  const s = $('strip'); let h = '';
+  if (broken) h = '이 브라우저에서는 기록을 저장할 수 없어요. 사파리나 크롬의 일반 창으로 열어 주세요.';
+  else if (PHONE && !installed()) h = `${KAKAO ? '카톡 안에서는 기록이 사라질 수 있어요. ' : ''}사파리/크롬으로 열어 '홈 화면에 추가'해서 쓰세요. <b>방법 보기</b>`;
+  else if (due() && S.tab === 'rec') h = `${lastBackup ? `마지막 백업이 ${ago(lastBackup)}일 전이에요.` : '아직 백업한 적이 없어요.'} <b>백업하기</b>`;
+  s.innerHTML = h; s.hidden = !h; s.dataset.k = PHONE && !installed() ? 'guide' : 'bak';
+}
+$('strip').onclick = () => { if (broken) return; if ($('strip').dataset.k === 'guide') guide(); else { S.tab = 'bak'; render(); } };
+function guide() {
+  $('gcal').innerHTML = Array.from({ length: 14 }, (_, i) => `<i class="${[1, 2, 3, 4, 8, 9, 10, 12, 13].includes(i) ? 'w' : ''}"></i>`).join('');
+  const st = [KAKAO ? ['사파리나 크롬으로 열기', '아래 버튼을 누르세요. 안 열리면 카톡 화면의 메뉴에서 다른 브라우저로 열어 주세요.'] : [IOS ? '사파리로 열기' : '크롬으로 열기', '카톡 안에서 열면 기록이 사라질 수 있어요.'],
+    ['홈 화면에 추가', IOS ? "공유 버튼을 누르고 '홈 화면에 추가'를 고르세요. '웹 앱으로 열기'가 보이면 켜 두세요." : "크롬 메뉴(점 3개)에서 '홈 화면에 추가'를 고르세요."],
+    ['홈 화면 아이콘으로 시작', '앞으로도 이 아이콘으로만 열어 주세요.']];
+  $('gsteps').innerHTML = st.map((s, i) => `<li><i>${i + 1}</i><div><b>${s[0]}</b><p>${s[1]}</p></div></li>`).join('');
+  $('gwarn').hidden = !(IOS || KAKAO) || !data.size;
+  $('gmain').textContent = KAKAO ? '사파리/크롬으로 열기' : prompt ? '홈 화면에 추가' : '링크 주소 복사';
+  $('guide').hidden = false;
+}
+const link = () => location.href.split(/[?#]/)[0];
+$('gmain').onclick = async () => {
+  if (KAKAO) { location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(link()); return; }
+  if (prompt) { const p = prompt; prompt = null; p.prompt(); const r = await p.userChoice.catch(() => null); if (r?.outcome === 'accepted') toast('홈 화면에 추가했어요. 이제 그 아이콘으로 열어 주세요.'); guide(); return; }
+  toast(await copyText(link()) ? '링크 주소를 복사했어요' : '복사가 막혔어요. 주소창의 주소를 복사해 주세요.');
+};
+$('gskip').onclick = () => { $('guide').hidden = true; pref.set('guide', '1'); };
+$('guideBtn').onclick = guide;
+
+/* ───────── 누르기 ───────── */
+document.addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b) { if (e.target.tagName === 'DIALOG') { if (e.target.id !== 'edit') e.target.close(); } return; }
+  const d = b.dataset;
+  if (d.mv) { const t = new Date(S.y, S.m - 1 + +d.mv, 1); goMonth(t.getFullYear(), t.getMonth() + 1); }
+  else if (d.yr) goMonth(S.y + +d.yr, S.m);
+  else if (d.mode) { S.mode = d.mode; pref.set('mode', d.mode); render(); }
+  else if (d.go) { S.tab = d.go; render(); }
+  else if (d.d) { S.sel = d.d; pcForm.reset(); render(); document.querySelector(`[data-d="${d.d}"]`)?.focus({ preventScroll: true }); if (!wide.matches) $('dayCard').scrollIntoView({ block: 'nearest' }); }
+  else if ('edit' in d) edit(S.sel);
+  else if ('del' in d) { if (await remove(S.sel)) { pcForm.reset(); render(); } }
+  else if (d.row) edit(d.row);
+  else if (d.m) { S.tab = 'rec'; goMonth(S.y, +d.m); }
+  else if ('close' in d) b.closest('dialog').close();
+  else if (d.py) { pickYear = Math.min(MAX_Y, Math.max(MIN_Y, pickYear + +d.py)); paintPick(); }
+  else if (d.pm) { $('pick').close(); goMonth(pickYear, +d.pm); }
+});
+$('addBtn').onclick = () => edit(defaultDate());
+function paintPick() {
+  $('pickY').textContent = pickYear + '년';
+  const has = new Set([...data.keys()].map(k => k.slice(0, 7)));
+  $('pickM').innerHTML = Array.from({ length: 12 }, (_, i) => `<button data-pm="${i + 1}" class="${has.has(`${pickYear}-${p2(i + 1)}`) ? 'has' : ''}"${pickYear === S.y && i + 1 === S.m ? ' aria-current="true"' : ''}>${i + 1}월</button>`).join('');
+}
+$('title').onclick = () => { pickYear = S.y; paintPick(); $('pick').showModal(); };
+$('goToday').onclick = () => { $('pick').close(); const t = today(); goMonth(+t.slice(0, 4), +t.slice(5, 7), t); };
+// 자정이 지난 뒤 다시 열면 오늘 날짜로 맞춤
+document.addEventListener('visibilitychange', () => { if (!document.hidden && shownDay !== today()) { const o = shownDay; shownDay = today(); if (S.sel === o && !$('edit').open) goMonth(+shownDay.slice(0, 4), +shownDay.slice(5, 7), shownDay); else render(); } });
+wide.addEventListener?.('change', () => { if ($('edit').open) $('edit').close(); render(); });
+
+/* ───────── 시작 ───────── */
+(async () => {
+  try { await load(); } catch (e) { broken = true; }
+  render();
+  if (PHONE && !installed() && !pref.get('guide')) guide();
+  if ('serviceWorker' in navigator && location.protocol === 'https:' || location.hostname === 'localhost') navigator.serviceWorker?.register('./sw.js').catch(() => {});
+})();
+}
+</script>
+</body>
+</html>
