@@ -258,7 +258,8 @@ pre{margin:0;padding:16px;border-radius:14px;background:var(--bg);font:inherit;f
 .day small{color:var(--mute);font-weight:500}#rec .day.sel{color:var(--ink)}.day.sel i,.day.sun i{color:var(--sun)}.day.sel span{background:var(--blue);color:#fff}.day.sel small{color:var(--blue);font-weight:600}
 .day.today span{text-decoration:none}.day.today:not(.sel) span{background:var(--soft);color:var(--blue)}
 #dayCard{background:none;box-shadow:none;border-radius:0;border-top:1px solid var(--line);margin:0 10px;padding:14px 0 6px}
-#dayCard .row{gap:12px}#dayCard .row>*{flex:1 1 0;padding:0}
+#dayCard{display:flex;align-items:center;justify-content:space-between;gap:12px}#dayCard .damt{font-size:24px}#dayCard .damt.none{font-size:18px;line-height:32px}
+#dayCard .row{margin:0;gap:8px;flex:none}#dayCard .row>*{flex:none;width:auto;height:46px;padding:0 20px;border-radius:14px;font-size:16px;font-weight:600}
 .hname{padding:20px 14px 20px 20px}.hname h1{font-size:23px}.hname .todo::after{content:"";position:absolute;right:7px;bottom:8px;width:10px;height:10px;border-radius:50%;background:#e8730c;border:2px solid var(--bg)}
 #home .scroll{gap:24px}#home .hcard{margin:0 10px;padding:16px 18px}
 .hweek{margin:0 10px;flex:none}.hweek h2{font-size:18px;letter-spacing:-.3px}
@@ -286,6 +287,34 @@ pre{margin:0;padding:16px;border-radius:14px;background:var(--bg);font:inherit;f
  .day{border:1px solid var(--line);background:#fff;padding:7px 9px}.day.sel{border-color:var(--blue)}.day i:empty{display:block}.day small{color:var(--ink);font-weight:600}
  #side .ycard{margin:0}#hero{padding:0 2px}.stats{margin:12px 0 0}
 }
+
+/* 입력 막대: 은은하게 비치는 파랑 */
+.stage{background:#f4f7fc;box-shadow:inset 0 0 0 1px #e8edf6}
+.fill{background:linear-gradient(180deg,rgba(37,99,220,.24),rgba(96,150,250,.09));border-top:1.5px solid rgba(37,99,220,.38)}
+.rail::before{background:#dbe3f0}.rail::after{background:linear-gradient(180deg,#2563dc,#7eabf8)}
+.knob{box-shadow:0 3px 12px rgba(30,64,140,.22),inset 0 0 0 1px rgba(37,99,220,.1)}.knob i{background:var(--blue);opacity:.55}
+.bub{background:var(--blue);box-shadow:0 3px 10px rgba(37,99,220,.28)}.tick,.who small{color:var(--mute)}
+.big2>span:first-child{border-color:rgba(37,99,220,.35)}.steps button{background:#f1f4f9;color:#303949}
+@media(max-width:899px){
+ .head{padding:22px 14px 8px}
+ #rec .sum{text-align:center;padding:4px 20px 0;margin-bottom:16px}#rec .sum div{justify-content:center}#rec .sum strong{font-size:clamp(28px,8.7vw,34px);letter-spacing:-1.1px}
+ #hero{text-align:center;padding-top:4px}#hero .dif{justify-content:center}#hero strong{font-size:clamp(28px,8.7vw,34px);letter-spacing:-1.1px}
+ #rec .scroll{gap:4px}#calCard{flex:1 0 auto;max-height:440px;display:flex;flex-direction:column;padding-bottom:4px}#days{flex:1;grid-auto-rows:minmax(54px,1fr)}
+ .day{height:auto;padding-top:0}.day span{width:28px;height:28px;line-height:28px}.day i{height:12px;line-height:12px}.day small{line-height:14px}
+ #dayCard{padding:12px 0 8px;position:sticky;bottom:-4px;box-shadow:0 40px 0 var(--bg);background:var(--bg);z-index:1}
+ /* 떠 있는 메뉴 뒤로 내용이 겹쳐 보이지 않게 아래쪽을 흐리게 */
+ #app::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(104px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(250,251,253,0),var(--bg) 42%);pointer-events:none;z-index:2}
+ nav{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}
+}
+
+/* 월 합계는 금액 먼저, 근무 일수는 바로 아래 */
+.sum{display:flex;flex-direction:column}.sum strong{order:-1}
+/* 달력 칸: 날짜 → 금액 → 공휴일 순서로 줄을 맞춤. 고른 날은 연한 하늘색 */
+.day.sel span{background:#d9e7ff;color:#1b51ba}.day.today:not(.sel) span{background:none;color:var(--blue);box-shadow:inset 0 0 0 1.5px #b5cdfb}
+.day.sel small{color:var(--deep)}
+@media(max-width:899px){.day small:empty{display:none}}
+#rec .sum strong,#mon .sum strong{font-size:clamp(28px,8.7vw,34px);letter-spacing:-1.1px;line-height:1.22}
+@media(min-width:900px){#rec .sum{align-items:flex-start}#dayCard{display:none}.day small{order:1}.day.sel{border-color:#a9c6f7;background:#f7faff}}
 </style>
 </head>
 <body data-tab="home">
@@ -560,12 +589,12 @@ function renderRec() {
   let h = '<span></span>'.repeat(lead);
   for (let d = 1; d <= n; d++) {
     const k = iso(y, m, d), r = data.get(k);
-    h += `<button class="day ${col(k)}${r ? ' on' : ''}${k === t ? ' today' : ''}${k === sel ? ' sel' : ''}" data-d="${k}" aria-pressed="${k === sel}" aria-label="${show(k)} ${hol(k) ? hol(k) + ' ' : ''}${r ? won(r.amount) + '원' : '기록 없음'}"><span>${d}</span><i>${holShort(k)}</i><small${r && r.amount >= 1e6 ? ' class="lg"' : ''}>${r ? won(r.amount) : ''}</small></button>`;
+    h += `<button class="day ${col(k)}${r ? ' on' : ''}${k === t ? ' today' : ''}${k === sel ? ' sel' : ''}" data-d="${k}" aria-pressed="${k === sel}" aria-label="${show(k)} ${hol(k) ? hol(k) + ' ' : ''}${r ? won(r.amount) + '원' : '기록 없음'}"><span>${d}</span><small${r && r.amount >= 1e6 ? ' class="lg"' : ''}>${r ? won(r.amount) : ''}</small><i>${holShort(k)}</i></button>`;
   }
   $('days').innerHTML = h;
   const r = sel && data.get(sel);
   $('dayCard').innerHTML = !sel ? '<p class="msg">날짜를 누르면 그날 일당이 여기에 나와요.</p>'
-    : `<div class="dlabel">${show(sel)}${holTag(sel)}</div><div class="damt${r ? '' : ' none'}">${r ? won(r.amount) + '원' : '기록 없음'}</div><div class="row">${r ? '<button class="main" data-edit>금액 수정</button><button class="del" data-del>삭제</button>' : '<button class="main" data-edit>이 날 일당 입력</button>'}</div>`;
+    : `<div class="dl"><div class="dlabel">${show(sel)}${holTag(sel)}</div><div class="damt${r ? '' : ' none'}">${r ? won(r.amount) + '원' : '기록 없음'}</div></div><div class="row">${r ? '<button class="main" data-edit>수정</button><button class="del" data-del>삭제</button>' : '<button class="main" data-edit>일당 입력</button>'}</div>`;
   $('list').innerHTML = M.rows.length ? M.rows.map(rowHtml).join('') : `<p class="empty">${m}월에는 아직 적은 일당이 없어요.</p>`;
   // 이달 공휴일: 같은 연휴는 한 줄로 묶음
   const hs = []; for (let d = 1; d <= n; d++) { const h = hol(iso(y, m, d)); if (h) hs.push(`<span><b>${d}일(${WK[dow(iso(y, m, d))]})</b> ${h}</span>`); }
