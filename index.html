@@ -276,7 +276,8 @@ pre{margin:0;padding:16px;border-radius:14px;background:var(--bg);font:inherit;f
 #mon .sum{padding:0}
 @media(max-width:899px){
  .scroll{scroll-padding-bottom:calc(100px + env(safe-area-inset-bottom))}#list,#hols{margin:0 10px}#hols{padding:0}#addBtn{margin:0 10px;height:48px}
- .scroll{padding-bottom:calc(100px + env(safe-area-inset-bottom))}#bak .scroll{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
+ .scroll,#bak .scroll{padding-bottom:0}.scroll::after{content:"";display:block;flex:none;height:calc(100px + env(safe-area-inset-bottom))}.scroll>*{flex-shrink:0}
+ #bak .scroll{display:block;overscroll-behavior:auto;touch-action:pan-y}#bak .scroll>*+*{margin-top:10px}#bak .plain{display:block;width:100%}
  nav{position:fixed;left:14px;right:14px;bottom:max(12px,calc(env(safe-area-inset-bottom) - 8px));padding:0 10px;border-radius:34px;background:rgba(255,255,255,.86);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:0 4px 24px rgba(24,39,75,.14),inset 0 0 0 1px rgba(255,255,255,.7);z-index:3}
  nav button{height:66px;font-weight:500}nav svg{stroke-width:1.9}
  nav [aria-current]{font-weight:600}nav [aria-current] path:not(.ln),nav [aria-current] rect{fill:currentColor}nav [aria-current] .ln{stroke:#fff}
@@ -301,7 +302,7 @@ pre{margin:0;padding:16px;border-radius:14px;background:var(--bg);font:inherit;f
  #hero{text-align:center;padding-top:4px}#hero .dif{justify-content:center}#hero strong{font-size:clamp(28px,8.7vw,34px);letter-spacing:-1.1px}
  #rec .scroll{gap:4px}#calCard{flex:1 0 auto;max-height:440px;display:flex;flex-direction:column;padding-bottom:4px}#days{flex:1;grid-auto-rows:minmax(54px,1fr)}
  .day{height:auto;padding-top:0}.day span{width:28px;height:28px;line-height:28px}.day i{height:12px;line-height:12px}.day small{line-height:14px}
- #dayCard{padding:12px 0 8px;position:sticky;bottom:-4px;box-shadow:0 40px 0 var(--bg);background:var(--bg);z-index:1}
+ #dayCard{padding:12px 0 8px;position:sticky;bottom:calc(96px + env(safe-area-inset-bottom));box-shadow:0 40px 0 var(--bg);background:var(--bg);z-index:1}
  /* 떠 있는 메뉴 뒤로 내용이 겹쳐 보이지 않게 아래쪽을 흐리게 */
  #app::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(104px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(250,251,253,0),var(--bg) 42%);pointer-events:none;z-index:2}
  nav{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}
@@ -315,6 +316,7 @@ pre{margin:0;padding:16px;border-radius:14px;background:var(--bg);font:inherit;f
 @media(max-width:899px){.day small:empty{display:none}}
 #rec .sum strong,#mon .sum strong{font-size:clamp(28px,8.7vw,34px);letter-spacing:-1.1px;line-height:1.22}
 @media(min-width:900px){#rec .sum{align-items:flex-start}#dayCard{display:none}.day small{order:1}.day.sel{border-color:#a9c6f7;background:#f7faff}}
+#sumL:empty{display:none}
 </style>
 </head>
 <body data-tab="home">
@@ -323,7 +325,7 @@ pre{margin:0;padding:16px;border-radius:14px;background:var(--bg);font:inherit;f
  <button class="strip" id="strip" hidden></button>
 
  <section class="view" id="home" aria-label="홈">
-  <div class="hname"><h1>승철님의<br>차곡차곡 기록</h1><span id="hCloud" role="img"></span></div>
+  <div class="hname"><h1>승철님의<br>차곡차곡 기록</h1><button id="hCloud" data-go="bak"></button></div>
   <div class="scroll">
    <div class="flat" id="hSum"></div>
    <div class="card hcard" id="hToday" aria-live="polite"></div>
@@ -380,9 +382,7 @@ pre{margin:0;padding:16px;border-radius:14px;background:var(--bg);font:inherit;f
    </div>
    <h2 class="sec">엑셀로 내보내기 (CSV)</h2>
    <div class="card pad">
-    <div class="it"><div><b><label for="selM">월별</label></b><select id="selM"></select></div><button class="soft" data-csv="m">받기</button></div>
-    <div class="it"><div><b><label for="selY">연도별</label></b><select id="selY"></select></div><button class="soft" data-csv="y">받기</button></div>
-    <div class="it"><div><b>전체 기록</b><p id="allInfo"></p></div><button class="soft" data-csv="a">받기</button></div>
+    <div class="it"><div><b><label for="selC">기간 고르기</label></b><select id="selC"></select></div><button class="soft" data-csv="1">받기</button></div>
    </div>
    <button class="plain phone" id="guideBtn">홈 화면에 추가하는 방법</button>
    <input type="file" id="file" accept=".json,application/json,text/plain" hidden>
@@ -572,12 +572,13 @@ function renderHome() {
   const h = wk.map((x, i) => `<span class="wd1 ${col(x.k)}${x.k === t ? ' now' : ''}" aria-label="${show(x.k)} ${hol(x.k) ? hol(x.k) + ' ' : ''}${x.a ? won(x.a) + '원' : '기록 없음'}" role="img"><span class="wb">${x.a ? `<small>${man(x.a)}</small>` : ''}<i style="height:${x.a ? Math.round(8 + x.a / top * 72) + '%' : '4px'}"${x.a ? '' : ' class="z"'}></i></span><em>${WK[i]}</em><span>${x.n}</span></span>`).join('');
   $('hSum').innerHTML = `<span class="lb">${m}월에 모은 돈</span><strong>${won(sum)}원</strong><span class="meta"><span>근무 ${rows.length}일</span>${rows.length ? `<span>평균 ${won(Math.round(sum / rows.length))}원</span>` : ''}<span>이번 주 ${won(w)}원</span></span>`;
   const safe = lastBackup && !changed(), c = $('hCloud');
-  c.className = safe ? 'ok' : data.size ? 'todo' : ''; c.setAttribute('aria-label', safe ? '모두 백업됨' : '백업 안 한 기록 있음');
+  c.className = safe ? 'ok' : data.size ? 'todo' : ''; c.setAttribute('aria-label', safe ? '모두 백업됨, 백업 화면으로' : '백업 안 한 기록 있음, 백업 화면으로');
   c.innerHTML = cloud(safe);
   $('hWeek').innerHTML = h; $('hWeek').classList.toggle('none', !w); $('hWeekSum').textContent = '이번 주 ' + won(w) + '원';
 }
 const rowHtml = r => `<button class="li" data-row="${r.date}"><span><span class="${col(r.date)}">${show(r.date)}</span>${hol(r.date) ? `<small>${hol(r.date)}</small>` : ''}</span><b>${won(r.amount)}원</b>${CHEV}</button>`;
-const sumText = (y, m, M) => `<span>${m}월 근무 ${M.rows.length}일</span>` + (M.diff === null ? '' : `<span class="dif">${y === +today().slice(0, 4) ? '작년' : y - 1 + '년'} ${M.cur ? '이맘때' : m + '월'}보다 ${signed(M.diff)}원</span>`);
+const daysText = (m, M) => `<span>${m}월 근무 ${M.rows.length}일</span>`;
+const diffText = (y, m, M) => (M.diff === null ? '' : `<span class="dif">${y === +today().slice(0, 4) ? '작년' : y - 1 + '년'} ${M.cur ? '이맘때' : m + '월'}보다 ${signed(M.diff)}원</span>`);
 function renderRec() {
   const { y, m, sel } = S, M = month(y, m), t = today();
   $('title').innerHTML = `${y}년 ${m}월<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg>`;
@@ -599,7 +600,7 @@ function renderRec() {
   // 이달 공휴일: 같은 연휴는 한 줄로 묶음
   const hs = []; for (let d = 1; d <= n; d++) { const h = hol(iso(y, m, d)); if (h) hs.push(`<span><b>${d}일(${WK[dow(iso(y, m, d))]})</b> ${h}</span>`); }
   $('hols').innerHTML = hs.length ? `<em>${m}월 공휴일</em>${hs.join('')}` : ''; $('hols').hidden = cal || !hs.length;
-  $('sumL').innerHTML = sumText(y, m, M);
+  $('sumL').innerHTML = diffText(y, m, M);
   $('sumR').textContent = won(M.sum) + '원';
 }
 function renderYear() {
@@ -627,9 +628,9 @@ function renderBak() {
   $('bakNote').innerHTML = `<b>${lastBackup ? `마지막 백업 ${ago(lastBackup) ? ago(lastBackup) + '일 전' : '오늘'}` : '아직 백업한 적이 없어요'}</b><p>기록은 이 기기에만 있어요. 폰을 잃어버려도 되찾을 수 있게 일주일에 한 번 백업하세요.</p>`;
   $('bakTab').classList.toggle('dot', due());
   const ms = [...new Set([...data.keys()].map(k => k.slice(0, 7)))].sort().reverse(), ys = [...new Set(ms.map(k => k.slice(0, 4)))];
-  const keep = (el, list, f, want) => { const v = list.includes(el.value) ? el.value : want; el.innerHTML = list.length ? list.map(k => `<option value="${k}">${f(k)}</option>`).join('') : '<option value="">기록 없음</option>'; if (list.includes(v)) el.value = v; };
-  keep($('selM'), ms, k => `${k.slice(0, 4)}년 ${+k.slice(5)}월`, `${S.y}-${p2(S.m)}`); keep($('selY'), ys, k => k + '년', String(S.y));
-  $('allInfo').textContent = n ? `처음부터 지금까지 ${won(n)}일` : '아직 기록이 없어요';
+  const sc = $('selC'), old = sc.value, op = (v, t) => `<option value="${v}">${t}</option>`;
+  sc.innerHTML = n ? op('all', `전체 (${won(n)}일)`) + `<optgroup label="연도별">${ys.map(k => op(k, k + '년')).join('')}</optgroup><optgroup label="월별">${ms.map(k => op(k, `${k.slice(0, 4)}년 ${+k.slice(5)}월`)).join('')}</optgroup>` : op('', '기록 없음');
+  const now = `${S.y}-${p2(S.m)}`; sc.value = [old, now, 'all'].find(v => v && (v === 'all' ? n : ms.includes(v) || ys.includes(v))) || '';
   document.querySelectorAll('[data-csv],#saveJson').forEach(b => b.disabled = !n);
 }
 
@@ -749,7 +750,7 @@ const Mo = { y: 0, m: 0 };
 function renderMon() {
   if (!Mo.y) return;
   const { y, m } = Mo, M = month(y, m);
-  $('monT').textContent = `${y}년 ${m}월`; $('monL').innerHTML = sumText(y, m, M); $('monR').textContent = won(M.sum) + '원';
+  $('monT').textContent = `${y}년 ${m}월`; $('monL').innerHTML = daysText(m, M) + diffText(y, m, M); $('monR').textContent = won(M.sum) + '원';
   $('monList').innerHTML = M.rows.length ? M.rows.map(rowHtml).join('') : `<p class="empty">${m}월에는 아직 적은 일당이 없어요.</p>`;
   $('copyBtn').disabled = !M.rows.length; $('copyMsg').hidden = $('copyText').hidden = true;
 }
@@ -778,10 +779,10 @@ async function saveFile(name, text, type, drive) {
   setTimeout(() => URL.revokeObjectURL(a.href), 60000); return true;
 }
 const inApp = () => KAKAO && (toast('카톡 안에서는 파일을 저장할 수 없어요. 사파리나 크롬으로 열어 주세요.'), true);
-$('bakT').textContent = IOS ? '아이클라우드에 백업' : ANDROID ? '구글 드라이브에 백업' : '백업 파일 저장';
-$('bakP').textContent = IOS ? "'파일에 저장'을 고르고 iCloud Drive에 저장하세요" : ANDROID ? "뜨는 창에서 '드라이브'를 고르세요" : '받은 파일을 이메일이나 드라이브에도 보관하세요';
+$('bakT').textContent = PHONE ? '백업하기' : '백업 파일 저장';
+$('bakP').textContent = PHONE ? "누르면 뜨는 창에서 '메일'을 골라 나에게 보내세요" : '받은 파일을 이메일이나 드라이브에도 보관하세요';
 $('saveJson').textContent = PHONE ? '백업' : '저장';
-$('helpWhere').textContent = IOS ? '예전과 같은 Apple 계정으로 로그인하면 파일 앱의 iCloud Drive에 백업 파일이 있어요.' : ANDROID ? '예전과 같은 구글 계정으로 로그인하고 드라이브 앱에서 백업 파일을 내려받으세요.' : '이메일이나 드라이브에 보관한 백업 파일을 내려받으세요.';
+$('helpWhere').textContent = '메일이나 파일에 보관해 둔 백업 파일을 새 폰에 저장하세요.';
 $('saveJson').onclick = async () => {
   if (inApp()) return;
   const rows = sorted(), at = Date.now();
@@ -794,7 +795,7 @@ $('saveJson').onclick = async () => {
 };
 document.querySelectorAll('[data-csv]').forEach(b => b.onclick = async () => {
   if (inApp()) return;
-  const k = b.dataset.csv, pre = k === 'm' ? $('selM').value : k === 'y' ? $('selY').value : '', rows = rowsOf(pre); if (!rows.length) return;
+  const v = $('selC').value, pre = v === 'all' ? '' : v, rows = rowsOf(pre); if (!rows.length) return;
   const text = '\uFEFF' + ['날짜,일당', ...rows.map(r => `${show(r.date)},${r.amount}`), `합계,${total(rows)}`, `근무 일수,${rows.length}`].join('\r\n') + '\r\n';
   if (await saveFile(`일당_${pre || '전체'}.csv`, text, 'text/csv')) toast('엑셀 파일(CSV)을 만들었어요');
 });
@@ -895,8 +896,9 @@ function paintPick() {
 }
 $('title').onclick = () => { pickYear = S.y; paintPick(); pop('pick'); };
 $('yTitle').onclick = () => {
-  const now = +today().slice(0, 4), has = new Set([...data.keys()].map(k => +k.slice(0, 4))), from = Math.max(MIN_Y, Math.min(now - 6, S.y, ...has)), to = Math.min(MAX_Y, Math.max(now + 1, S.y, ...has));
-  $('ypL').innerHTML = Array.from({ length: to - from + 1 }, (_, i) => to - i).map(y => `<button data-yy="${y}" class="${has.has(y) ? 'has' : ''}"${y === S.y ? ' aria-current="true"' : ''}>${y}년</button>`).join('');
+  const now = +today().slice(0, 4), has = new Set([...data.keys()].map(k => +k.slice(0, 4)));
+  const first = 2027, last = Math.max(now, first) + 6, ys = [...new Set([...has, now, S.y, ...Array.from({ length: last - first + 1 }, (_, k) => first + k)])].sort((a, b) => a - b);
+  $('ypL').innerHTML = ys.map(y => `<button data-yy="${y}" class="${has.has(y) ? 'has' : ''}"${y === S.y ? ' aria-current="true"' : ''}>${y}년</button>`).join('');
   pop('yp');
 };
 $('goToday').onclick = () => { $('pick').close(); const t = today(); goMonth(+t.slice(0, 4), +t.slice(5, 7), t); };
