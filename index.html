@@ -29,7 +29,7 @@ h1,h2,p{margin:0}
 .strip{flex:none;display:block;width:100%;padding:9px 16px;background:#fff1df;color:#6b3a06;font-size:13.5px;line-height:1.4;text-align:left}
 .strip b{text-decoration:underline;text-underline-offset:2px}
 .view{flex:1;min-height:0;display:none;flex-direction:column}
-[data-tab=home] #home,[data-tab=rec] #rec,[data-tab=year] #side,[data-tab=bak] #bak{display:flex}
+[data-tab=home] #home,[data-tab=rec] #rec,[data-tab=year] #side,[data-tab=bak] #bak,[data-tab=set] #set{display:flex}
 .head{flex:none;display:flex;align-items:center;justify-content:space-between;padding:10px 12px 2px}
 .arrow{width:44px;height:44px;display:grid;place-items:center;flex:none}
 .arrow svg{width:34px;height:34px;padding:8px;border-radius:50%;background:var(--blue);color:#fff}
@@ -151,7 +151,7 @@ dialog::backdrop{background:rgba(15,22,38,.45)}
 .amt:focus-within{outline:3px solid #8db4fb}
 #edit .sh{gap:8px;padding-bottom:calc(16px + env(safe-area-inset-bottom))}#edit .form{gap:10px}#edit .lab{display:none}#edit .date{height:48px;font-size:18px}
 .stage{--p:0;position:relative;height:clamp(220px,42vh,390px);border-radius:18px;background:#e9edf4;overflow:hidden;-webkit-user-select:none;user-select:none}
-.fill{position:absolute;left:0;right:0;bottom:0;height:calc(26px + var(--p)*(100% - 52px));background:#6ea3fa;transition:height .25s cubic-bezier(.2,.8,.3,1)}
+.fill{position:absolute;left:0;right:0;bottom:0;height:calc(26px + var(--p)*(100% - 52px) + max(0,var(--p) - .9)*280px);background:#6ea3fa;transition:height .25s cubic-bezier(.2,.8,.3,1)}
 .who{position:absolute;left:18px;top:32px;font-weight:600}
 .who label{font-size:15px}
 .big2{display:flex;align-items:baseline;gap:3px;font-size:21px}
@@ -208,7 +208,7 @@ pre{margin:0;padding:16px;border-radius:14px;background:var(--bg);font:inherit;f
  .wide{display:inline-flex!important}.phone{display:none!important}
  #app{display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) 420px;max-width:1500px;margin:auto}
  .strip{grid-column:1/-1}
- #rec,#bak{grid-row:2;grid-column:1;padding:8px 14px 12px}
+ #rec,#bak,#set{grid-row:2;grid-column:1;padding:8px 14px 12px}
  #home{display:none!important}
  [data-tab=year] #rec,[data-tab=home] #rec{display:flex}
  #side{display:flex;grid-row:2;grid-column:2;background:#fff}
@@ -270,17 +270,17 @@ pre{margin:0;padding:16px;border-radius:14px;background:var(--bg);font:inherit;f
 #hToday{cursor:pointer}.wd1 small{margin:0 0 5px!important;font-size:13px!important}
 .wk em{font-weight:500;font-size:15px}.wk .now em{font-weight:700}.wk .now small:not(.hn){margin:0 0 5px;font-size:14px;font-weight:700;color:var(--ink)}
 .ycard,.card{border-radius:18px}#side .ycard{margin:0 10px}#side .scroll{gap:18px;padding-top:6px}.yh .p,.cm .p{background:#d5dce8}
-#bak .big{padding:22px 10px 8px}#bak .scroll{padding:0 20px 10px}.note{background:#fff6e0}.sec{color:var(--deep);font-weight:500}
+#bak .big,#set .big{padding:22px 10px 8px}#bak .big{padding-left:0}#bak .scroll,#set .scroll{padding:0 20px 10px}.note{background:#fff6e0}.sec{color:var(--deep);font-weight:500}
 .it .soft{height:40px;padding:0 17px;border-radius:20px}.it select{width:auto;height:36px;padding:0 8px;font-size:15px}
 .help{padding:0;border-top:1px solid var(--line)}#bak .it:has(+.help){border:0}.help summary{min-height:64px;font-size:17px}.help summary::after{height:40px;line-height:40px;padding:0 17px;border-radius:20px;background:#f0f2f6}
 #mon .sum{padding:0}
 @media(max-width:899px){
  .scroll{scroll-padding-bottom:calc(100px + env(safe-area-inset-bottom))}#list,#hols{margin:0 10px}#hols{padding:0}#addBtn{margin:0 10px;height:48px}
- .scroll,#bak .scroll{padding-bottom:0}.scroll::after{content:"";display:block;flex:none;height:calc(100px + env(safe-area-inset-bottom))}.scroll>*{flex-shrink:0}
- #bak .scroll{display:block;overscroll-behavior:auto;touch-action:pan-y}#bak .scroll>*+*{margin-top:10px}#bak .plain{display:block;width:100%}
+ .scroll,#bak .scroll,#set .scroll{padding-bottom:0}.scroll::after{content:"";display:block;flex:none;height:calc(100px + env(safe-area-inset-bottom))}.scroll>*{flex-shrink:0}
+ #bak .scroll,#set .scroll{display:block;overscroll-behavior:auto;touch-action:pan-y}#bak .scroll>*+*,#set .scroll>*+*{margin-top:10px}#bak .plain{display:block;width:100%}
  nav{position:fixed;left:14px;right:14px;bottom:max(12px,calc(env(safe-area-inset-bottom) - 8px));padding:0 10px;border-radius:34px;background:rgba(255,255,255,.86);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:0 4px 24px rgba(24,39,75,.14),inset 0 0 0 1px rgba(255,255,255,.7);z-index:3}
  nav button{height:66px;font-weight:500}nav svg{stroke-width:1.9}
- nav [aria-current]{font-weight:600}nav [aria-current] path:not(.ln),nav [aria-current] rect{fill:currentColor}nav [aria-current] .ln{stroke:#fff}
+ nav [aria-current]{font-weight:600}nav [aria-current] path:not(.ln),nav [aria-current] rect,nav [aria-current] circle{fill:currentColor}nav [aria-current] .ln{stroke:#fff}
  #toast{bottom:calc(92px + env(safe-area-inset-bottom))}
 }
 @media(min-width:900px){
@@ -317,6 +317,21 @@ pre{margin:0;padding:16px;border-radius:14px;background:var(--bg);font:inherit;f
 #rec .sum strong,#mon .sum strong{font-size:clamp(28px,8.7vw,34px);letter-spacing:-1.1px;line-height:1.22}
 @media(min-width:900px){#rec .sum{align-items:flex-start}#dayCard{display:none}.day small{order:1}.day.sel{border-color:#a9c6f7;background:#f7faff}}
 #sumL:empty{display:none}
+/* 프로필·설정 */
+.hname{align-items:center;gap:14px}.hname h1{flex:1;min-width:0;white-space:pre-line;overflow-wrap:anywhere}.hname #hCloud{align-self:flex-start;flex:none}
+.hname h1 small{display:block;font-size:14px;font-weight:500;letter-spacing:0;color:var(--deep);margin-top:2px}
+.ava{flex:none;width:60px;height:60px;border-radius:50%;overflow:hidden;background:#e6ebf4;color:#8b97ab;display:grid;place-items:center}
+.ava img,.ava canvas{width:100%;height:100%;object-fit:cover;display:block}.ava svg{width:58%;height:58%;stroke-width:1.700}
+.me{display:flex;align-items:center;gap:16px;padding:4px 10px 10px}.me .ava{width:76px;height:76px}.me div{min-width:0}.me b{font-size:21px;display:block;overflow-wrap:anywhere}.me p{font-size:15px;color:var(--mute)}
+.rows{padding:0 18px}.rw{width:100%;min-height:56px;display:flex;align-items:center;gap:12px;text-align:left;border-bottom:1px solid var(--line);font-size:17px}.rw:last-child{border:0}
+.rw>span:first-child{flex:none;font-weight:500}.rw em{flex:1;min-width:0;text-align:right;font-style:normal;font-size:15px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rw .ava{width:34px;height:34px}.rw>svg{flex:none;width:18px;height:18px;color:#a5aebc;stroke-width:2}.rw em.hot{color:#b4540a}
+.tx{width:100%;border:0;border-radius:14px;background:#f1f4f9;padding:14px 16px;font:inherit;font-size:19px;font-weight:600;line-height:1.4;color:inherit;resize:none;display:block}
+.crop{width:240px;height:240px;margin:0 auto;touch-action:none;cursor:grab}.zoom{width:240px;margin:0 auto;display:block;height:32px;accent-color:var(--blue)}
+#pfB,#csv .sh{display:flex;flex-direction:column;gap:14px}#csv select{width:100%;height:52px;padding:0 14px;border:0;border-radius:14px;background:#f1f4f9;font-size:17px}
+#pfB .main,#pfB .del,#pfB .soft,#csv .main{flex:none}
+.bh{display:flex;align-items:center;gap:2px}.bh .arrow{margin-top:14px}
+@media(min-width:900px){#set .scroll,#bak .scroll{max-width:640px}}
 </style>
 </head>
 <body data-tab="home">
@@ -325,7 +340,7 @@ pre{margin:0;padding:16px;border-radius:14px;background:var(--bg);font:inherit;f
  <button class="strip" id="strip" hidden></button>
 
  <section class="view" id="home" aria-label="홈">
-  <div class="hname"><h1>승철님의<br>차곡차곡 기록</h1><button id="hCloud" data-go="bak"></button></div>
+  <div class="hname"><button class="ava" id="hAva" data-go="set" aria-label="프로필 설정"></button><h1 id="hName"></h1><button id="hCloud" data-go="bak"></button></div>
   <div class="scroll">
    <div class="flat" id="hSum"></div>
    <div class="card hcard" id="hToday" aria-live="polite"></div>
@@ -342,7 +357,7 @@ pre{margin:0;padding:16px;border-radius:14px;background:var(--bg);font:inherit;f
   <div class="sum"><div id="sumL"></div><strong id="sumR"></strong></div>
   <div class="tools">
    <div class="seg"><button data-mode="cal">달력</button><button data-mode="list">리스트</button></div>
-   <button class="soft wide" data-go="bak">백업</button>
+   <button class="soft wide" data-go="set">설정</button>
   </div>
   <div class="scroll">
    <div class="card" id="calCard">
@@ -372,20 +387,38 @@ pre{margin:0;padding:16px;border-radius:14px;background:var(--bg);font:inherit;f
 
  <section class="view" id="bak" aria-label="백업">
   <div class="scroll">
-   <div style="display:flex;align-items:center;justify-content:space-between"><h1 class="big">백업</h1><button class="soft wide" data-go="rec">달력으로</button></div>
+   <div style="display:flex;align-items:center;justify-content:space-between"><div class="bh"><button class="arrow" data-go="set" aria-label="설정으로 돌아가기"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1 class="big">백업</h1></div><button class="soft wide" data-go="rec">달력으로</button></div>
    <div class="note" id="bakNote"></div>
    <h2 class="sec">기록 지키기</h2>
    <div class="card pad">
     <div class="it"><div><b id="bakT">백업 파일 저장</b><p id="bakP"></p></div><button class="soft p" id="saveJson">저장</button></div>
     <div class="it"><div><b>백업 파일 불러오기</b><p>폰을 바꿨거나 기록이 사라졌을 때</p></div><button class="soft" id="loadJson">불러오기</button></div>
-   <details class="help"><summary>폰을 바꾸거나 잃어버렸을 때</summary><ol><li>새 폰에서 같은 링크를 열고 홈 화면에 추가하세요.</li><li id="helpWhere"></li><li>백업 탭에서 <b>불러오기</b>를 누르고 가장 최근 <b>일당백업</b> 파일을 고르세요.</li></ol><p>마지막으로 백업한 날까지 돌아와요. 그 뒤에 일한 날은 다시 적어 주세요.</p></details>
+   <details class="help"><summary>폰을 바꾸거나 잃어버렸을 때</summary><ol><li>새 폰에서 같은 링크를 열고 홈 화면에 추가하세요.</li><li id="helpWhere"></li><li>설정의 백업에서 <b>불러오기</b>를 누르고 가장 최근 <b>일당백업</b> 파일을 고르세요.</li></ol><p>마지막으로 백업한 날까지 돌아와요. 그 뒤에 일한 날은 다시 적어 주세요.</p></details>
    </div>
-   <h2 class="sec">엑셀로 내보내기 (CSV)</h2>
-   <div class="card pad">
-    <div class="it"><div><b><label for="selC">기간 고르기</label></b><select id="selC"></select></div><button class="soft" data-csv="1">받기</button></div>
-   </div>
-   <button class="plain phone" id="guideBtn">홈 화면에 추가하는 방법</button>
    <input type="file" id="file" accept=".json,application/json,text/plain" hidden>
+  </div>
+ </section>
+
+ <section class="view" id="set" aria-label="설정">
+  <div class="scroll">
+   <div style="display:flex;align-items:center;justify-content:space-between"><h1 class="big">설정</h1><button class="soft wide" data-go="rec">달력으로</button></div>
+   <div class="me"><button class="ava" data-pf="photo" aria-label="프로필 사진 바꾸기"></button><div><b id="meN"></b><p id="meB"></p></div></div>
+   <h2 class="sec">사용자 프로필</h2>
+   <div class="card rows">
+    <button class="rw" data-pf="photo"><span>프로필 사진</span><em></em><span class="ava" aria-hidden="true"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    <button class="rw" data-pf="name"><span>이름</span><em id="sName"></em><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    <button class="rw" data-pf="phrase"><span>홈 문구</span><em id="sPhrase"></em><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    <button class="rw" data-pf="birth"><span>생일</span><em id="sBirth"></em><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+   </div>
+   <h2 class="sec">기록 관리</h2>
+   <div class="card rows">
+    <button class="rw" data-go="bak"><span>백업</span><em id="sBak"></em><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    <button class="rw" id="csvBtn"><span>엑셀로 내보내기</span><em></em><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+   </div>
+   <h2 class="sec phone">앱</h2>
+   <div class="card rows phone">
+    <button class="rw" id="guideBtn"><span>홈 화면에 추가하는 방법</span><em></em><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+   </div>
   </div>
  </section>
 
@@ -393,7 +426,7 @@ pre{margin:0;padding:16px;border-radius:14px;background:var(--bg);font:inherit;f
   <button data-go="home"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4.500v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg>홈</button>
   <button data-go="rec"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="16" rx="3"/><path class="ln" d="M9 9h6M9 12.500h6M9 16h3"/></svg>기록</button>
   <button data-go="year"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3"/><path class="ln" d="M4 10h16M8.500 14h.01M12 14h.01M15.500 14h.01M8.500 17h.01M12 17h.01"/><path d="M8.500 3v3M15.500 3v3"/></svg>연간</button>
-  <button data-go="bak" id="bakTab"><svg viewBox="0 0 24 24"><path d="M7 19a4.500 4.500 0 0 1-.6-8.960A6 6 0 0 1 18 9.500a4.800 4.800 0 0 1-.5 9.500z"/></svg>백업</button>
+  <button data-go="set" id="bakTab"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.500 20a7.500 7.500 0 0 1 15 0z"/></svg>설정</button>
  </nav>
 </div>
 
@@ -403,11 +436,13 @@ pre{margin:0;padding:16px;border-radius:14px;background:var(--bg);font:inherit;f
 <dialog tabindex="-1" id="edit" aria-label="일당 입력"><div class="sh"><header><h2 id="editT"></h2><button class="x" data-close aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header><div id="editF"></div></div></dialog>
 <dialog tabindex="-1" id="yp" aria-label="연도 고르기"><div class="sh"><header><h2>연도 고르기</h2><button class="x" data-close aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header><div class="pick" id="ypL"></div></div></dialog>
 <dialog tabindex="-1" id="pick" aria-label="연도와 월 고르기"><div class="sh"><header><h2 style="display:flex;align-items:center;gap:4px;margin-left:-8px"><button class="arrow" data-py="-1" aria-label="이전 해"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span id="pickY"></span><button class="arrow" data-py="1" aria-label="다음 해"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></h2><button class="x" data-close aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header><div class="pick" id="pickM"></div><button class="soft" id="goToday">오늘로 가기</button></div></dialog>
+<dialog tabindex="-1" id="pf" aria-labelledby="pfT"><div class="sh"><header><h2 id="pfT"></h2><button class="x" data-close aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header><div id="pfB"></div></div></dialog>
+<dialog tabindex="-1" id="csv" aria-label="엑셀로 내보내기"><div class="sh"><header><h2>엑셀로 내보내기</h2><button class="x" data-close aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header><select id="selC" aria-label="기간 고르기"></select><button class="main" data-csv="1">파일 받기 (CSV)</button></div></dialog>
 <dialog tabindex="-1" id="imp" aria-label="백업 불러오기"><div class="sh"><header><h2>백업 불러오기</h2><button class="x" data-close aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header><div id="impB" style="display:flex;flex-direction:column;gap:12px"></div></div></dialog>
 
 <div id="guide" hidden>
  <div class="gtop"><div class="gcal" id="gcal" aria-hidden="true"></div><h1>일당계산기</h1><p>일한 날과 일당만 적으면 한 달 합계가 나와요.</p></div>
- <div class="gbody"><h2>적기 전에 홈 화면에 먼저 추가하세요</h2><ol id="gsteps"></ol><p class="msg" id="gwarn" style="margin-top:16px" hidden>여기에 이미 적은 기록은 홈 화면 앱에 안 보일 수 있어요. 백업 탭에서 파일로 저장한 뒤 홈 화면 앱에서 불러오세요.</p></div>
+ <div class="gbody"><h2>적기 전에 홈 화면에 먼저 추가하세요</h2><ol id="gsteps"></ol><p class="msg" id="gwarn" style="margin-top:16px" hidden>여기에 이미 적은 기록은 홈 화면 앱에 안 보일 수 있어요. 설정의 백업에서 파일로 저장한 뒤 홈 화면 앱에서 불러오세요.</p></div>
  <div class="gfoot"><button class="main" id="gmain"></button><button class="plain" id="gskip">그냥 여기서 쓰기</button></div>
 </div>
 <div id="toast" role="status" hidden></div>
@@ -484,6 +519,19 @@ const holShort = k => {
 let db = null, broken = false;
 const data = new Map();            // 'YYYY-MM-DD' → {date, amount, updatedAt}
 let lastBackup = 0;
+// 프로필: 기록과 같은 저장소(meta)에 두고 백업 파일에도 함께 넣음
+const P0 = { name: '승철', phrase: '승철님의\n차곡차곡 기록', birth: '', photo: '', at: 0 };
+let P = { ...P0 };
+const cleanP = o => {
+  const t = (v, n) => typeof v === 'string' ? v.trim().slice(0, n) : '', q = { ...P0 };
+  if (!o || typeof o !== 'object') return null;
+  q.name = t(o.name, 12) || P0.name; q.phrase = t(o.phrase, 40) || P0.phrase; q.at = Number(o.at) || 0;
+  if (typeof o.birth === 'string' && okBirth(o.birth)) q.birth = o.birth;
+  if (typeof o.photo === 'string' && o.photo.length < 600000 && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(o.photo)) q.photo = o.photo;
+  return q;
+};
+const okBirth = s => { const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(s); if (!m || +m[1] < 1900 || s > today()) return false; const d = new Date(+m[1], m[2] - 1, +m[3]); return d.getMonth() === m[2] - 1 && d.getDate() === +m[3]; };
+async function saveP(patch) { const n = { ...P, at: Date.now(), ...patch }; await tx('readwrite', (e, m) => { m.put(n, 'profile'); }); P = n; bc?.postMessage(1); }
 const openDB = () => new Promise((ok, no) => {
   const r = indexedDB.open('ildang-calculator', 1);
   r.onupgradeneeded = () => { r.result.createObjectStore('entries', { keyPath: 'date' }); r.result.createObjectStore('meta'); };
@@ -509,6 +557,7 @@ async function tx(mode, work, again = true) {
 async function load() {
   const rows = await tx('readonly', e => e.getAll());
   lastBackup = (await tx('readonly', (e, m) => m.get('lastBackup'))) || 0;
+  P = cleanP(await tx('readonly', (e, m) => m.get('profile'))) || { ...P0 };
   data.clear(); for (const r of rows) if (validDate(r.date) && validAmt(r.amount)) data.set(r.date, r);
 }
 const bc = 'BroadcastChannel' in self ? new BroadcastChannel('ildang') : null;
@@ -552,8 +601,8 @@ function goMonth(y, m, sel) {
 }
 function render() {
   document.body.dataset.tab = S.tab;
-  document.querySelectorAll('nav button').forEach(b => b.dataset.go === S.tab ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
-  renderHome(); renderRec(); renderYear(); renderMon(); renderBak(); renderStrip(); pcForm.open(S.sel || defaultDate());
+  document.querySelectorAll('nav button').forEach(b => b.dataset.go === (S.tab === 'bak' ? 'set' : S.tab) ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+  renderHome(); renderRec(); renderYear(); renderMon(); renderBak(); renderSet(); renderStrip(); pcForm.open(S.sel || defaultDate());
 }
 function defaultDate() { const t = today(), ym = `${S.y}-${p2(S.m)}`; return t.startsWith(ym) ? t : ym + '-01'; }
 // 구름: 모두 백업했으면 체크, 백업 안 한 기록이 있으면 화살표
@@ -572,7 +621,7 @@ function renderHome() {
   const h = wk.map((x, i) => `<span class="wd1 ${col(x.k)}${x.k === t ? ' now' : ''}" aria-label="${show(x.k)} ${hol(x.k) ? hol(x.k) + ' ' : ''}${x.a ? won(x.a) + '원' : '기록 없음'}" role="img"><span class="wb">${x.a ? `<small>${man(x.a)}</small>` : ''}<i style="height:${x.a ? Math.round(8 + x.a / top * 72) + '%' : '4px'}"${x.a ? '' : ' class="z"'}></i></span><em>${WK[i]}</em><span>${x.n}</span></span>`).join('');
   $('hSum').innerHTML = `<span class="lb">${m}월에 모은 돈</span><strong>${won(sum)}원</strong><span class="meta"><span>근무 ${rows.length}일</span>${rows.length ? `<span>평균 ${won(Math.round(sum / rows.length))}원</span>` : ''}<span>이번 주 ${won(w)}원</span></span>`;
   const safe = lastBackup && !changed(), c = $('hCloud');
-  c.className = safe ? 'ok' : data.size ? 'todo' : ''; c.setAttribute('aria-label', safe ? '모두 백업됨, 백업 화면으로' : '백업 안 한 기록 있음, 백업 화면으로');
+  c.className = safe ? 'ok' : data.size || P.at ? 'todo' : ''; c.setAttribute('aria-label', safe ? '모두 백업됨, 백업 화면으로' : '백업 안 한 기록 있음, 백업 화면으로');
   c.innerHTML = cloud(safe);
   $('hWeek').innerHTML = h; $('hWeek').classList.toggle('none', !w); $('hWeekSum').textContent = '이번 주 ' + won(w) + '원';
 }
@@ -621,8 +670,21 @@ function renderYear() {
   $('months').innerHTML = ms.map((x, i) => `<button class="mo" data-m="${i + 1}" aria-label="${i + 1}월 ${won(x.sum)}원${x.diff === null ? '' : ', 전년보다 ' + signed(x.diff) + '원'}"><span>${i + 1}월</span><span><b>${won(x.sum)}원</b>${x.diff ? `<em class="${x.diff > 0 ? 'up' : 'dn'}">전년보다 ${signed(x.diff)}원</em>` : ''}</span>${x.sum ? CHEV : '<u>–</u>'}</button>`).reverse().join('');
 }
 const ago = ts => Math.max(0, Math.floor((Date.now() - ts) / 864e5));
-const changed = () => { for (const r of data.values()) if (r.updatedAt > lastBackup) return true; return false; };
+const changed = () => { if (P.at > lastBackup) return true; for (const r of data.values()) if (r.updatedAt > lastBackup) return true; return false; };
 const due = () => data.size > 0 && (lastBackup ? ago(lastBackup) >= 7 && changed() : data.size >= 5);
+const FACE = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.500" r="4"/><path d="M4.500 20.500a7.500 7.500 0 0 1 15 0"/></svg>';
+const dots = s => s.replace(/-/g, '.');
+function renderSet() {
+  document.querySelectorAll('.ava:not(.crop)').forEach(a => {
+    if (a.dataset.at === String(P.at) && a.firstChild) return; a.dataset.at = P.at;
+    if (P.photo) { const i = new Image(); i.alt = ''; i.src = P.photo; a.replaceChildren(i); } else a.innerHTML = FACE;
+  });
+  const h = $('hName'); h.textContent = P.phrase;
+  if (P.birth && P.birth.slice(5) === today().slice(5)) { const b = document.createElement('small'); b.textContent = '오늘은 생일이에요. 축하해요!'; h.append(b); }
+  $('meN').textContent = P.name + '님'; $('meB').textContent = P.birth ? `생일 ${dots(P.birth)}` : '생일을 등록해 주세요';
+  $('sName').textContent = P.name; $('sPhrase').textContent = P.phrase.replace(/\n+/g, ' '); $('sBirth').textContent = P.birth ? dots(P.birth) : '등록하기';
+  $('sBak').textContent = lastBackup ? (ago(lastBackup) ? `${ago(lastBackup)}일 전` : '오늘 백업함') : '아직 안 함'; $('sBak').className = due() ? 'hot' : '';
+}
 function renderBak() {
   const n = data.size;
   $('bakNote').innerHTML = `<b>${lastBackup ? `마지막 백업 ${ago(lastBackup) ? ago(lastBackup) + '일 전' : '오늘'}` : '아직 백업한 적이 없어요'}</b><p>기록은 이 기기에만 있어요. 폰을 잃어버려도 되찾을 수 있게 일주일에 한 번 백업하세요.</p>`;
@@ -762,6 +824,63 @@ $('copyBtn').onclick = async () => {
   $('copyText').textContent = t; $('copyText').hidden = ok;
 };
 
+/* ───────── 프로필 바꾸기 ───────── */
+async function keepP(patch, msg) {
+  try { await saveP(patch); } catch { toast('저장하지 못했어요. 저장 공간을 확인하고 다시 해 주세요.'); return; }
+  $('pf').close(); render(); toast(msg);
+}
+function editP(k) {
+  const B = $('pfB'); $('pfT').textContent = { photo: '프로필 사진', name: '이름', phrase: '홈 문구', birth: '생일' }[k];
+  if (k === 'photo') { photoP(); return pop('pf'); }
+  if (k === 'birth') {
+    B.innerHTML = `<div class="date"><span class="dt"></span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8.500 3v4M15.500 3v4"/></svg><input type="date" aria-label="생일" min="1900-01-01" max="${today()}"></div><button class="main">저장</button><button class="del"${P.birth ? '' : ' hidden'}>생일 지우기</button>`;
+    const i = B.querySelector('input'), go = B.querySelector('.main'), up = () => { B.querySelector('.dt').textContent = i.value ? dots(i.value) : '눌러서 날짜 고르기'; go.disabled = !okBirth(i.value); };
+    i.value = P.birth; i.oninput = i.onchange = up; up();
+    i.onclick = () => { try { i.showPicker(); } catch {} };
+    go.onclick = () => keepP({ birth: i.value }, '생일을 저장했어요'); B.querySelector('.del').onclick = () => keepP({ birth: '' }, '생일을 지웠어요');
+    return pop('pf');
+  }
+  const ph = k === 'phrase';
+  B.innerHTML = (ph ? '<textarea class="tx" rows="2" maxlength="40" aria-label="홈 문구"></textarea><p class="msg">홈 화면 맨 위에 나와요. 줄을 바꾸면 두 줄로 보여요.</p>' : '<input class="tx" maxlength="12" autocomplete="off" aria-label="이름"><p class="msg">홈 문구에 이름이 있으면 함께 바뀌어요.</p>') + '<button class="main">저장</button>';
+  const i = B.querySelector('.tx'), go = B.querySelector('.main'); i.value = P[k];
+  i.oninput = () => { go.disabled = !i.value.trim(); };
+  const save = () => { const v = i.value.trim().replace(/\n{2,}/g, '\n'); if (!v) return; keepP(ph ? { phrase: v } : { name: v, phrase: P.phrase.split(P.name).join(v).slice(0, 40) }, ph ? '홈 문구를 바꿨어요' : '이름을 바꿨어요'); };
+  go.onclick = save; if (!ph) i.onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) save(); };
+  pop('pf');
+}
+// 사진은 이 기기 안에서만 줄여서 저장. 원본은 저장하지 않음
+function photoP(src) {
+  const B = $('pfB'), pick = '<input type="file" accept="image/*" hidden>';
+  if (!src) {
+    B.innerHTML = `<div class="ava" style="width:160px;height:160px;margin:4px auto"></div>${pick}<button class="main">${P.photo ? '다른 사진 고르기' : '사진 고르기'}</button><button class="del"${P.photo ? '' : ' hidden'}>사진 지우기</button><p class="msg" role="status"></p>`;
+    if (P.photo) { const i = new Image(); i.alt = ''; i.src = P.photo; B.querySelector('.ava').append(i); } else B.querySelector('.ava').innerHTML = FACE;
+    B.querySelector('.del').onclick = () => keepP({ photo: '' }, '사진을 지웠어요');
+  } else {
+    B.innerHTML = `<div class="ava crop"><canvas width="720" height="720"></canvas></div><input class="zoom" type="range" min="1" max="3" step="0.010" value="1" aria-label="사진 크기"><p class="msg" style="text-align:center">사진을 움직이고 막대로 크기를 맞추세요.</p>${pick}<button class="main">저장</button><button class="soft">다른 사진 고르기</button>`;
+    const c = B.querySelector('canvas'), g = c.getContext('2d'), base = 720 / Math.min(src.width, src.height); let z = 1, x = 0, y = 0, on = null;
+    const draw = () => { const w = src.width * base * z, h = src.height * base * z, mx = (w - 720) / 2, my = (h - 720) / 2; x = Math.max(-mx, Math.min(mx, x)); y = Math.max(-my, Math.min(my, y)); g.fillStyle = '#fff'; g.fillRect(0, 0, 720, 720); g.drawImage(src, 360 - w / 2 + x, 360 - h / 2 + y, w, h); };
+    B.querySelector('.zoom').oninput = e => { const n = +e.target.value; x *= n / z; y *= n / z; z = n; draw(); };
+    const st = B.querySelector('.crop');
+    st.onpointerdown = e => { on = [e.clientX, e.clientY]; st.setPointerCapture(e.pointerId); };
+    st.onpointermove = e => { if (!on) return; const k = 720 / st.clientWidth; x += (e.clientX - on[0]) * k; y += (e.clientY - on[1]) * k; on = [e.clientX, e.clientY]; draw(); };
+    st.onpointerup = st.onpointercancel = () => { on = null; };
+    draw();
+    B.querySelector('.main').onclick = () => { const o = document.createElement('canvas'); o.width = o.height = 360; o.getContext('2d').drawImage(c, 0, 0, 360, 360); keepP({ photo: o.toDataURL('image/jpeg', .86) }, '프로필 사진을 바꿨어요'); };
+  }
+  const f = B.querySelector('[type=file]'), open = B.querySelector(src ? '.soft' : '.main'); open.onclick = () => f.click();
+  f.onchange = async () => {
+    const file = f.files[0]; if (!file) return;
+    const url = URL.createObjectURL(file);
+    try {
+      const i = new Image(); i.src = url; await i.decode();
+      const k = Math.min(1, 1440 / Math.min(i.naturalWidth, i.naturalHeight)), o = document.createElement('canvas');
+      o.width = Math.max(1, Math.round(i.naturalWidth * k)); o.height = Math.max(1, Math.round(i.naturalHeight * k)); o.getContext('2d').drawImage(i, 0, 0, o.width, o.height);
+      if ($('pf').open) photoP(o);
+    } catch { f.value = ''; toast('이 사진은 열 수 없어요. 다른 사진을 골라 주세요.'); } finally { URL.revokeObjectURL(url); }
+  };
+}
+$('csvBtn').onclick = () => { renderBak(); pop('csv'); };
+
 /* ───────── 파일 내보내기·불러오기 ───────── */
 const UA = navigator.userAgent, IOS = /iP(hone|ad|od)/.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const ANDROID = /Android/i.test(UA);
@@ -786,7 +905,7 @@ $('helpWhere').textContent = '메일이나 파일에 보관해 둔 백업 파일
 $('saveJson').onclick = async () => {
   if (inApp()) return;
   const rows = sorted(), at = Date.now();
-  const text = JSON.stringify({ app: 'ildang-calculator', version: 1, exportedAt: new Date(at).toISOString(), count: rows.length, total: total(rows), entries: rows.map(r => ({ date: r.date, amount: r.amount })) }, null, 1);
+  const text = JSON.stringify({ app: 'ildang-calculator', version: 1, exportedAt: new Date(at).toISOString(), count: rows.length, total: total(rows), entries: rows.map(r => ({ date: r.date, amount: r.amount })), ...(P.at ? { profile: P } : {}) }, null, 1);
   // 안드로이드 크롬은 .json 공유를 막아서 같은 내용을 .txt로 드라이브에 보냄. 불러오기는 둘 다 됨
   const ext = ANDROID ? 'txt' : 'json';
   if (!await saveFile(`일당백업_${today()}.${ext}`, text, ANDROID ? 'text/plain' : 'application/json', true)) return toast('백업하지 않았어요');
@@ -803,11 +922,12 @@ $('loadJson').onclick = () => { $('file').value = ''; $('file').click(); };
 $('file').onchange = async () => {
   const f = $('file').files[0]; if (!f) return;
   const fail = t => { $('impB').innerHTML = `<p class="msg bad">${t}</p><p class="msg">지금 기록은 그대로예요.</p>`; pop('imp'); };
-  let rows;
+  let rows, prof = null;
   try {
     const j = JSON.parse((await f.text()).replace(/^\uFEFF/, ''));
     if (j.app !== 'ildang-calculator' || !Array.isArray(j.entries)) return fail('일당계산기 백업 파일이 아니에요. 이름이 일당백업으로 시작하는 파일을 골라 주세요.');
     if (j.entries.some(r => !r || !validDate(r.date) || !validAmt(r.amount)) || (j.count !== undefined && j.count !== j.entries.length)) return fail('백업 파일이 손상됐어요. 다른 백업 파일을 골라 주세요.');
+    if (j.profile) prof = cleanP(j.profile);
     rows = [...new Map(j.entries.map(r => [r.date, { date: r.date, amount: r.amount }])).values()].sort((a, b) => a.date < b.date ? -1 : 1);
   } catch { return fail('파일을 읽지 못했어요. 백업한 파일이 맞는지 확인해 주세요.'); }
   if (!rows.length) return fail('백업 파일에 기록이 없어요.');
@@ -816,10 +936,12 @@ $('file').onchange = async () => {
   $('impB').innerHTML = !data.size ? info + '<button class="main" data-imp="add">불러오기</button>'
     : info + `<p class="msg">지금 이 기기에는 ${won(data.size)}일이 있어요.</p><button class="main" data-imp="add">없는 날만 더하기 (${won(fresh.length)}일)</button><p class="msg">${clash ? `금액이 다른 ${won(clash)}일은 지금 금액을 그대로 둬요.` : '지금 기록은 그대로 있어요.'}</p><button class="del" data-imp="all">전부 백업 파일로 바꾸기</button><p class="msg">지금 기록은 지워지고 백업 파일 내용만 남아요.</p>`;
   $('impB').querySelectorAll('[data-imp]').forEach(b => b.onclick = async () => {
-    const all = b.dataset.imp === 'all', before = sorted(); b.disabled = true;
-    try { await commit(all ? rows : fresh, [], all); } catch { return fail('불러오지 못했어요. 저장 공간을 확인하고 다시 해 주세요.'); }
+    const all = b.dataset.imp === 'all', before = sorted(), oldP = P; b.disabled = true;
+    // 더하기: 아직 등록하지 않은 프로필만 채움 / 전부 바꾸기: 백업 파일의 프로필로 바꿈
+    const np = !prof ? null : all || !P.at ? prof : { ...P, birth: P.birth || prof.birth, photo: P.photo || prof.photo };
+    try { await commit(all ? rows : fresh, [], all); if (np) await saveP({ ...np, at: Date.now() }); } catch { return fail('불러오지 못했어요. 저장 공간을 확인하고 다시 해 주세요.'); }
     $('imp').close(); S.tab = 'rec'; const last = rows[rows.length - 1].date; pcForm.reset(); goMonth(+last.slice(0, 4), +last.slice(5, 7), last);
-    toast(`${won(all ? rows.length : fresh.length)}일치 기록을 불러왔어요`, before.length ? async () => { await commit(before, [], true); render(); } : null);
+    toast(`${won(all ? rows.length : fresh.length)}일치 기록을 불러왔어요`, before.length ? async () => { await commit(before, [], true); if (np) await saveP(oldP); render(); } : null);
   });
   pop('imp');
 };
@@ -868,12 +990,13 @@ $('guideBtn').onclick = guide;
 
 /* ───────── 누르기 ───────── */
 document.addEventListener('click', async e => {
-  const b = e.target.closest('button'); if (!b) { if (e.target.tagName === 'DIALOG') { if (e.target.id !== 'edit') e.target.close(); } return; }
+  const b = e.target.closest('button'); if (!b) { if (e.target.tagName === 'DIALOG') { if (e.target.id !== 'edit' && e.target.id !== 'pf') e.target.close(); } return; }
   const d = b.dataset;
   if (d.mv) { const t = new Date(S.y, S.m - 1 + +d.mv, 1); goMonth(t.getFullYear(), t.getMonth() + 1); }
   else if (d.yr) goMonth(S.y + +d.yr, S.m);
   else if (d.yy) { $('yp').close(); goMonth(+d.yy, S.m); }
   else if (d.mode) { S.mode = d.mode; pref.set('mode', d.mode); render(); }
+  else if (d.pf) editP(d.pf);
   else if (d.go) { S.tab = d.go; render(); }
   else if (d.d) { S.sel = d.d; pcForm.reset(); render(); document.querySelector(`[data-d="${d.d}"]`)?.focus({ preventScroll: true }); if (!wide.matches) $('dayCard').scrollIntoView({ block: 'nearest' }); }
   else if ('edit' in d) edit(S.sel);
