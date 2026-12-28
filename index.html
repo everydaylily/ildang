@@ -333,7 +333,7 @@ pre{margin:0;padding:16px;border-radius:14px;background:var(--bg);font:inherit;f
 .nm{position:relative}.nm .tx{padding-right:52px}.nm span{position:absolute;right:18px;top:0;height:100%;display:flex;align-items:center;font-size:19px;font-weight:600;color:var(--mute)}
 /* 생일 축하 */
 #bday{width:100%;max-width:none;height:100vh;height:100dvh;max-height:none;margin:0;border-radius:0;background:none;overflow:hidden}#bday[open]{display:grid;place-items:center}
-#bday::backdrop{background:rgba(12,17,30,.72)}#bday canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+#bday,#bday::backdrop{transition:opacity .4s}#bday.bye,#bday.bye::backdrop{opacity:0}#bday::backdrop{background:rgba(12,17,30,.72)}#bday canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
 .bc{position:relative;z-index:1;width:min(310px,calc(100vw - 48px));background:#fff;border-radius:22px;overflow:hidden;text-align:center;animation:bc .45s cubic-bezier(.2,1.3,.4,1) both}
 @keyframes bc{from{opacity:0;transform:scale(.8)}}
 .bc .x{position:absolute;right:6px;top:6px}.bc>svg{width:104px;height:104px;margin:34px auto 12px;stroke:none}
@@ -896,18 +896,22 @@ function photoP(src) {
     } catch { f.value = ''; toast('이 사진은 열 수 없어요. 다른 사진을 골라 주세요.'); } finally { URL.revokeObjectURL(url); }
   };
 }
-/* ───────── 생일 축하: 해마다 생일날 처음 열 때 한 번 ───────── */
+/* ───────── 생일 축하: 생일날 앱을 열 때마다 홈 화면 위에 떴다가 저절로 사라짐 ───────── */
 // 2월 29일생은 윤년이 아니면 2월 28일에 축하
 function isBday() {
   if (!P.birth) return false; const t = today(), b = P.birth.slice(5), y = +t.slice(0, 4);
   return t.slice(5) === (b === '02-29' && new Date(y, 1, 29).getMonth() !== 1 ? '02-28' : b);
 }
+let bdT1, bdT2;
 function bday(force) {
   if (!isBday() || $('splash') || !$('guide').hidden || document.querySelector('dialog[open]')) return;
   if (!force && pref.get('bday') === today()) return;
   pref.set('bday', today());
+  if (S.tab !== 'home') { S.tab = 'home'; render(); }
   const h = $('bdT'); h.textContent = P.name + '님,'; h.append(document.createElement('br'), '생일 축하해요!');
-  pop('bday'); confetti();
+  const w = $('bday'); w.classList.remove('bye'); pop('bday'); confetti();
+  clearTimeout(bdT1); clearTimeout(bdT2);
+  bdT1 = setTimeout(() => { w.classList.add('bye'); bdT2 = setTimeout(() => w.close(), 450); }, 5500);
 }
 function confetti() {
   if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
@@ -932,6 +936,7 @@ function confetti() {
   };
   requestAnimationFrame(step);
 }
+$('bday').addEventListener('close', () => { clearTimeout(bdT1); clearTimeout(bdT2); });
 $('csvBtn').onclick = () => { renderBak(); pop('csv'); };
 
 /* ───────── 파일 내보내기·불러오기 ───────── */
@@ -1083,7 +1088,7 @@ wide.addEventListener?.('change', () => { if ($('edit').open) $('edit').close();
 
 /* ───────── 시작 화면: 움직임이 끝나면 저절로 앱으로 넘어감 (눌러서 건너뛰기도 됨) ───────── */
 {
-  const sp = $('splash'), done = () => { if (!sp.isConnected) return; sp.remove(); bday(); document.querySelector('meta[name=theme-color]').content = '#fafbfd'; };
+  const sp = $('splash'), done = () => { if (!sp.isConnected) return; sp.remove(); bday(true); document.querySelector('meta[name=theme-color]').content = '#fafbfd'; };
   sp.addEventListener('animationend', e => { if (e.animationName === 'spOut') done(); });
   sp.addEventListener('click', done);
   setTimeout(() => { if (sp.isConnected) done(); }, 3000);
@@ -1094,7 +1099,7 @@ wide.addEventListener?.('change', () => { if ($('edit').open) $('edit').close();
   try { await load(); } catch (e) { broken = true; }
   render();
   if (PHONE && !installed() && !pref.get('guide')) guide();
-  bday();
+  bday(true);
   if ('serviceWorker' in navigator && location.protocol === 'https:' || location.hostname === 'localhost') navigator.serviceWorker?.register('./sw.js').catch(() => {});
 })();
 }
