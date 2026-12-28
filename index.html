@@ -317,6 +317,7 @@ pre{margin:0;padding:16px;border-radius:14px;background:var(--bg);font:inherit;f
 #rec .sum strong,#mon .sum strong{font-size:clamp(28px,8.7vw,34px);letter-spacing:-1.1px;line-height:1.22}
 @media(min-width:900px){#rec .sum{align-items:flex-start}#dayCard{display:none}.day small{order:1}.day.sel{border-color:#a9c6f7;background:#f7faff}}
 #sumL:empty{display:none}
+.ht.bd,.hcard h2 .ht.bd,.day i.bd,#rec .day.sel i.bd,#hols b.bd{color:#d02c6b}.li small .ht{font-weight:inherit}.ht.bd{white-space:nowrap}@media(max-width:899px){.day i.bd{font-size:9.6px;letter-spacing:-.9px}}
 /* 프로필·설정 */
 .hname{align-items:center;gap:14px}.hwho{flex:1;min-width:0}.hwho p{font-size:16px;font-weight:600;color:var(--deep);line-height:1.4;overflow-wrap:anywhere}.hname h1{white-space:pre-line;overflow-wrap:anywhere}.hname #hCloud{align-self:flex-start;flex:none}
 .hname h1 small{display:block;font-size:14px;font-weight:500;letter-spacing:0;color:var(--deep);margin-top:2px}
@@ -524,6 +525,11 @@ const hol = k => {
   holMap[y] ??= Object.fromEntries((HD[y] || '').split(' ').filter(Boolean).map(e => [e.slice(0, 4), HN[+e.slice(4)]]));
   return holMap[y][k.slice(5, 7) + k.slice(8)] || '';
 };
+// 해마다 표시하는 생일. 쉬는 날은 아니라서 날짜 색은 그대로 두고 이름만 분홍으로 보여줌
+const FAM = { '01-30': '순향이 생일', '02-23': '엄니 생신🩷', '03-06': '승철님 생일' };
+const fam = k => FAM[k.slice(5)] || '';
+const dayName = k => [hol(k), fam(k)].filter(Boolean).join(' · ');
+const nameHtml = k => [hol(k) && `<span class="ht">${hol(k)}</span>`, fam(k) && `<span class="ht bd">${fam(k)}</span>`].filter(Boolean).join(' · ');
 const holShort = k => {
   const n = hol(k).split(' · ').pop();
   return /대체/.test(n) ? '대체휴일' : /선거/.test(n) ? '선거일' : { '부처님오신날': '석탄일', '설날 연휴': '설 연휴', '임시공휴일': '임시휴일' }[n] || n;
@@ -609,7 +615,7 @@ let shownDay = T0, pickYear = S.y;
 const wide = matchMedia('(min-width:900px)');
 const CHEV = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
 const col = s => hol(s) ? 'sun' : ['sun', '', '', '', '', '', 'sat'][dow(s)];
-const holTag = k => hol(k) ? ` <span class="ht">${hol(k)}</span>` : '';
+const holTag = k => dayName(k) ? ' ' + nameHtml(k) : '';
 
 function goMonth(y, m, sel) {
   if (y < MIN_Y || y > MAX_Y) return;
@@ -635,14 +641,14 @@ function renderHome() {
   const first = d - new Date(y, m - 1, d).getDay();
   const wk = Array.from({ length: 7 }, (_, i) => { const x = new Date(y, m - 1, first + i), k = iso(x.getFullYear(), x.getMonth() + 1, x.getDate()); return { k, n: x.getDate(), a: data.get(k)?.amount || 0 }; });
   const top = Math.max(1, ...wk.map(x => x.a)), w = wk.reduce((s, x) => s + x.a, 0);
-  const h = wk.map((x, i) => `<span class="wd1 ${col(x.k)}${x.k === t ? ' now' : ''}" aria-label="${show(x.k)} ${hol(x.k) ? hol(x.k) + ' ' : ''}${x.a ? won(x.a) + '원' : '기록 없음'}" role="img"><span class="wb">${x.a ? `<small>${man(x.a)}</small>` : ''}<i style="height:${x.a ? Math.round(8 + x.a / top * 72) + '%' : '4px'}"${x.a ? '' : ' class="z"'}></i></span><em>${WK[i]}</em><span>${x.n}</span></span>`).join('');
+  const h = wk.map((x, i) => `<span class="wd1 ${col(x.k)}${x.k === t ? ' now' : ''}" aria-label="${show(x.k)} ${dayName(x.k) ? dayName(x.k) + ' ' : ''}${x.a ? won(x.a) + '원' : '기록 없음'}" role="img"><span class="wb">${x.a ? `<small>${man(x.a)}</small>` : ''}<i style="height:${x.a ? Math.round(8 + x.a / top * 72) + '%' : '4px'}"${x.a ? '' : ' class="z"'}></i></span><em>${WK[i]}</em><span>${x.n}</span></span>`).join('');
   $('hSum').innerHTML = `<span class="lb">${m}월에 모은 돈</span><strong>${won(sum)}원</strong><span class="meta"><span>근무 ${rows.length}일</span>${rows.length ? `<span>평균 ${won(Math.round(sum / rows.length))}원</span>` : ''}<span>이번 주 ${won(w)}원</span></span>`;
   const safe = lastBackup && !changed(), c = $('hCloud');
   c.className = safe ? 'ok' : data.size || P.at ? 'todo' : ''; c.setAttribute('aria-label', safe ? '모두 백업됨, 백업 화면으로' : '백업 안 한 기록 있음, 백업 화면으로');
   c.innerHTML = cloud(safe);
   $('hWeek').innerHTML = h; $('hWeek').classList.toggle('none', !w); $('hWeekSum').textContent = '이번 주 ' + won(w) + '원';
 }
-const rowHtml = r => `<button class="li" data-row="${r.date}"><span><span class="${col(r.date)}">${show(r.date)}</span>${hol(r.date) ? `<small>${hol(r.date)}</small>` : ''}</span><b>${won(r.amount)}원</b>${CHEV}</button>`;
+const rowHtml = r => `<button class="li" data-row="${r.date}"><span><span class="${col(r.date)}">${show(r.date)}</span>${dayName(r.date) ? `<small>${nameHtml(r.date)}</small>` : ''}</span><b>${won(r.amount)}원</b>${CHEV}</button>`;
 const daysText = (m, M) => `<span>${m}월 근무 ${M.rows.length}일</span>`;
 const diffText = (y, m, M) => (M.diff === null ? '' : `<span class="dif">${y === +today().slice(0, 4) ? '작년' : y - 1 + '년'} ${M.cur ? '이맘때' : m + '월'}보다 ${signed(M.diff)}원</span>`);
 function renderRec() {
@@ -656,7 +662,7 @@ function renderRec() {
   let h = '<span></span>'.repeat(lead);
   for (let d = 1; d <= n; d++) {
     const k = iso(y, m, d), r = data.get(k);
-    h += `<button class="day ${col(k)}${r ? ' on' : ''}${k === t ? ' today' : ''}${k === sel ? ' sel' : ''}" data-d="${k}" aria-pressed="${k === sel}" aria-label="${show(k)} ${hol(k) ? hol(k) + ' ' : ''}${r ? won(r.amount) + '원' : '기록 없음'}"><span>${d}</span><small${r && r.amount >= 1e6 ? ' class="lg"' : ''}>${r ? won(r.amount) : ''}</small><i>${holShort(k)}</i></button>`;
+    h += `<button class="day ${col(k)}${r ? ' on' : ''}${k === t ? ' today' : ''}${k === sel ? ' sel' : ''}" data-d="${k}" aria-pressed="${k === sel}" aria-label="${show(k)} ${dayName(k) ? dayName(k) + ' ' : ''}${r ? won(r.amount) + '원' : '기록 없음'}"><span>${d}</span><small${r && r.amount >= 1e6 ? ' class="lg"' : ''}>${r ? won(r.amount) : ''}</small><i${fam(k) ? ' class="bd"' : ''}>${fam(k) || holShort(k)}</i></button>`;
   }
   $('days').innerHTML = h;
   const r = sel && data.get(sel);
@@ -664,8 +670,8 @@ function renderRec() {
     : `<div class="dl"><div class="dlabel">${show(sel)}${holTag(sel)}</div><div class="damt${r ? '' : ' none'}">${r ? won(r.amount) + '원' : '기록 없음'}</div></div><div class="row">${r ? '<button class="main" data-edit>수정</button><button class="del" data-del>삭제</button>' : '<button class="main" data-edit>일당 입력</button>'}</div>`;
   $('list').innerHTML = M.rows.length ? M.rows.map(rowHtml).join('') : `<p class="empty">${m}월에는 아직 적은 일당이 없어요.</p>`;
   // 이달 공휴일: 같은 연휴는 한 줄로 묶음
-  const hs = []; for (let d = 1; d <= n; d++) { const h = hol(iso(y, m, d)); if (h) hs.push(`<span><b>${d}일(${WK[dow(iso(y, m, d))]})</b> ${h}</span>`); }
-  $('hols').innerHTML = hs.length ? `<em>${m}월 공휴일</em>${hs.join('')}` : ''; $('hols').hidden = cal || !hs.length;
+  const hs = [], kinds = new Set(); for (let d = 1; d <= n; d++) { const k = iso(y, m, d); if (!dayName(k)) continue; hs.push(`<span><b${hol(k) ? '' : ' class="bd"'}>${d}일(${WK[dow(k)]})</b> ${dayName(k)}</span>`); if (hol(k)) kinds.add('공휴일'); if (fam(k)) kinds.add('생일'); }
+  $('hols').innerHTML = hs.length ? `<em>${m}월 ${[...kinds].sort().join(' · ')}</em>${hs.join('')}` : ''; $('hols').hidden = cal || !hs.length;
   $('sumL').innerHTML = diffText(y, m, M);
   $('sumR').textContent = won(M.sum) + '원';
 }
@@ -781,7 +787,7 @@ ${slide ? `<div class="stage"><div class="fill"></div><div class="rail" role="sl
   };
   di.addEventListener('click', () => { try { di.showPicker?.(); } catch {} });
   di.addEventListener('change', () => { if (validDate(di.value)) { date = di.value; touched = true; } paint(); });
-  am.addEventListener('focus', () => setTimeout(() => am.select(), 0));
+  am.addEventListener('focus', () => { const v = am.value; setTimeout(() => { if (v && am.value === v) am.select(); }, 0); });
   am.addEventListener('input', () => { const s = am.value.replace(/\D/g, '').replace(/^0+/, '').slice(0, 8); am.value = s ? won(s) : ''; touched = true; paint(); });
   form.addEventListener('submit', async e => {
     e.preventDefault(); if (busy) return;
