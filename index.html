@@ -318,7 +318,7 @@ pre{margin:0;padding:16px;border-radius:14px;background:var(--bg);font:inherit;f
 @media(min-width:900px){#rec .sum{align-items:flex-start}#dayCard{display:none}.day small{order:1}.day.sel{border-color:#a9c6f7;background:#f7faff}}
 #sumL:empty{display:none}
 /* 프로필·설정 */
-.hname{align-items:center;gap:14px}.hname h1{flex:1;min-width:0;white-space:pre-line;overflow-wrap:anywhere}.hname #hCloud{align-self:flex-start;flex:none}
+.hname{align-items:center;gap:14px}.hwho{flex:1;min-width:0}.hwho p{font-size:16px;font-weight:600;color:var(--deep);line-height:1.4;overflow-wrap:anywhere}.hname h1{white-space:pre-line;overflow-wrap:anywhere}.hname #hCloud{align-self:flex-start;flex:none}
 .hname h1 small{display:block;font-size:14px;font-weight:500;letter-spacing:0;color:var(--deep);margin-top:2px}
 .ava{flex:none;width:60px;height:60px;border-radius:50%;overflow:hidden;background:#e6ebf4;color:#8b97ab;display:grid;place-items:center}
 .ava img,.ava canvas{width:100%;height:100%;object-fit:cover;display:block}.ava svg{width:58%;height:58%;stroke-width:1.700}
@@ -330,6 +330,16 @@ pre{margin:0;padding:16px;border-radius:14px;background:var(--bg);font:inherit;f
 .crop{width:240px;height:240px;margin:0 auto;touch-action:none;cursor:grab}.zoom{width:240px;margin:0 auto;display:block;height:32px;accent-color:var(--blue)}
 #pfB,#csv .sh{display:flex;flex-direction:column;gap:14px}#csv select{width:100%;height:52px;padding:0 14px;border:0;border-radius:14px;background:#f1f4f9;font-size:17px}
 #pfB .main,#pfB .del,#pfB .soft,#csv .main{flex:none}
+.nm{position:relative}.nm .tx{padding-right:52px}.nm span{position:absolute;right:18px;top:0;height:100%;display:flex;align-items:center;font-size:19px;font-weight:600;color:var(--mute)}
+/* 생일 축하 */
+#bday{width:100%;max-width:none;height:100vh;height:100dvh;max-height:none;margin:0;border-radius:0;background:none;overflow:hidden}#bday[open]{display:grid;place-items:center}
+#bday::backdrop{background:rgba(12,17,30,.72)}#bday canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+.bc{position:relative;z-index:1;width:min(310px,calc(100vw - 48px));background:#fff;border-radius:22px;overflow:hidden;text-align:center;animation:bc .45s cubic-bezier(.2,1.3,.4,1) both}
+@keyframes bc{from{opacity:0;transform:scale(.8)}}
+.bc .x{position:absolute;right:6px;top:6px}.bc>svg{width:104px;height:104px;margin:34px auto 12px;stroke:none}
+.bc p{font-size:17px;color:var(--mute);padding:0 20px;overflow-wrap:anywhere}.bc h2{font-size:25px;line-height:1.35;letter-spacing:-.6px;padding:0 20px;overflow-wrap:anywhere}.bc h2+p{margin:10px 0 26px}
+.bc .main{height:58px;border-radius:0;display:block}
+@media(prefers-reduced-motion:reduce){.bc{animation:none}}
 .bh{display:flex;align-items:center;gap:2px}.bh .arrow{margin-top:14px}
 @media(min-width:900px){#set .scroll,#bak .scroll{max-width:640px}}
 </style>
@@ -340,7 +350,7 @@ pre{margin:0;padding:16px;border-radius:14px;background:var(--bg);font:inherit;f
  <button class="strip" id="strip" hidden></button>
 
  <section class="view" id="home" aria-label="홈">
-  <div class="hname"><button class="ava" id="hAva" data-go="set" aria-label="프로필 설정"></button><h1 id="hName"></h1><button id="hCloud" data-go="bak"></button></div>
+  <div class="hname"><button class="ava" id="hAva" data-go="set" aria-label="프로필 설정"></button><div class="hwho"><p id="hWho"></p><h1 id="hName"></h1></div><button id="hCloud" data-go="bak"></button></div>
   <div class="scroll">
    <div class="flat" id="hSum"></div>
    <div class="card hcard" id="hToday" aria-live="polite"></div>
@@ -438,6 +448,9 @@ pre{margin:0;padding:16px;border-radius:14px;background:var(--bg);font:inherit;f
 <dialog tabindex="-1" id="pick" aria-label="연도와 월 고르기"><div class="sh"><header><h2 style="display:flex;align-items:center;gap:4px;margin-left:-8px"><button class="arrow" data-py="-1" aria-label="이전 해"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span id="pickY"></span><button class="arrow" data-py="1" aria-label="다음 해"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></h2><button class="x" data-close aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header><div class="pick" id="pickM"></div><button class="soft" id="goToday">오늘로 가기</button></div></dialog>
 <dialog tabindex="-1" id="pf" aria-labelledby="pfT"><div class="sh"><header><h2 id="pfT"></h2><button class="x" data-close aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header><div id="pfB"></div></div></dialog>
 <dialog tabindex="-1" id="csv" aria-label="엑셀로 내보내기"><div class="sh"><header><h2>엑셀로 내보내기</h2><button class="x" data-close aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header><select id="selC" aria-label="기간 고르기"></select><button class="main" data-csv="1">파일 받기 (CSV)</button></div></dialog>
+<dialog tabindex="-1" id="bday" aria-labelledby="bdT"><div class="bc"><button class="x" data-close aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+<svg viewBox="0 0 104 104" aria-hidden="true"><ellipse cx="52" cy="94" rx="44" ry="6" fill="#e6ecf6"/><rect x="14" y="54" width="76" height="38" rx="9" fill="#2563dc"/><path d="M14 63a9 9 0 0 1 9-9h58a9 9 0 0 1 9 9v5c0 7-10 8-12.700 1-2.500 7-10.200 7-12.600 0-2.500 7-10.200 7-12.700 0-2.500 7-10.200 7-12.700 0-2.400 7-10.100 7-12.600 0C24 76 14 75 14 68z" fill="#dce9fd"/><rect x="28" y="34" width="6" height="21" rx="3" fill="#f5b83d"/><rect x="49" y="30" width="6" height="25" rx="3" fill="#ef5f6b"/><rect x="70" y="34" width="6" height="21" rx="3" fill="#4fb477"/><g fill="#ff9d2e"><path d="M31 18c5 6 5 13 0 13s-5-7 0-13z"/><path d="M52 14c5 6 5 13 0 13s-5-7 0-13z"/><path d="M73 18c5 6 5 13 0 13s-5-7 0-13z"/></g></svg>
+<h2 id="bdT"></h2><p>오늘도 좋은 하루 보내세요.</p><button class="main" data-close>고마워요</button></div><canvas id="bdC" aria-hidden="true"></canvas></dialog>
 <dialog tabindex="-1" id="imp" aria-label="백업 불러오기"><div class="sh"><header><h2>백업 불러오기</h2><button class="x" data-close aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header><div id="impB" style="display:flex;flex-direction:column;gap:12px"></div></div></dialog>
 
 <div id="guide" hidden>
@@ -520,12 +533,15 @@ let db = null, broken = false;
 const data = new Map();            // 'YYYY-MM-DD' → {date, amount, updatedAt}
 let lastBackup = 0;
 // 프로필: 기록과 같은 저장소(meta)에 두고 백업 파일에도 함께 넣음
-const P0 = { name: '승철', phrase: '승철님의\n차곡차곡 기록', birth: '', photo: '', at: 0 };
+const P0 = { name: '승철', phrase: '차곡차곡 기록', birth: '', photo: '', at: 0 };
 let P = { ...P0 };
+// '님'은 화면에서 항상 붙이므로 이름에는 빼고 저장
+const bare = v => v.trim().replace(/\s*님+$/, '').trim();
 const cleanP = o => {
   const t = (v, n) => typeof v === 'string' ? v.trim().slice(0, n) : '', q = { ...P0 };
   if (!o || typeof o !== 'object') return null;
-  q.name = t(o.name, 12) || P0.name; q.phrase = t(o.phrase, 40) || P0.phrase; q.at = Number(o.at) || 0;
+  q.name = bare(t(o.name, 12)) || P0.name; q.phrase = t(o.phrase, 40) || P0.phrase;
+  if (q.phrase === q.name + '님의\n차곡차곡 기록') q.phrase = P0.phrase;   // 이름이 위에 따로 나오므로 예전 기본 문구의 이름은 뺌 q.at = Number(o.at) || 0;
   if (typeof o.birth === 'string' && okBirth(o.birth)) q.birth = o.birth;
   if (typeof o.photo === 'string' && o.photo.length < 600000 && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(o.photo)) q.photo = o.photo;
   return q;
@@ -679,10 +695,10 @@ function renderSet() {
     if (a.dataset.at === String(P.at) && a.firstChild) return; a.dataset.at = P.at;
     if (P.photo) { const i = new Image(); i.alt = ''; i.src = P.photo; a.replaceChildren(i); } else a.innerHTML = FACE;
   });
-  const h = $('hName'); h.textContent = P.phrase;
-  if (P.birth && P.birth.slice(5) === today().slice(5)) { const b = document.createElement('small'); b.textContent = '오늘은 생일이에요. 축하해요!'; h.append(b); }
+  const h = $('hName'); h.textContent = P.phrase; $('hWho').textContent = P.name + '님';
+  if (isBday()) { const b = document.createElement('small'); b.textContent = '오늘은 생일이에요. 축하해요!'; h.append(b); }
   $('meN').textContent = P.name + '님'; $('meB').textContent = P.birth ? `생일 ${dots(P.birth)}` : '생일을 등록해 주세요';
-  $('sName').textContent = P.name; $('sPhrase').textContent = P.phrase.replace(/\n+/g, ' '); $('sBirth').textContent = P.birth ? dots(P.birth) : '등록하기';
+  $('sName').textContent = P.name + '님'; $('sPhrase').textContent = P.phrase.replace(/\n+/g, ' '); $('sBirth').textContent = P.birth ? dots(P.birth) : '등록하기';
   $('sBak').textContent = lastBackup ? (ago(lastBackup) ? `${ago(lastBackup)}일 전` : '오늘 백업함') : '아직 안 함'; $('sBak').className = due() ? 'hot' : '';
 }
 function renderBak() {
@@ -827,7 +843,8 @@ $('copyBtn').onclick = async () => {
 /* ───────── 프로필 바꾸기 ───────── */
 async function keepP(patch, msg) {
   try { await saveP(patch); } catch { toast('저장하지 못했어요. 저장 공간을 확인하고 다시 해 주세요.'); return; }
-  $('pf').close(); render(); toast(msg);
+  $('pf').close(); render();
+  if ('birth' in patch && isBday()) bday(true); else toast(msg);
 }
 function editP(k) {
   const B = $('pfB'); $('pfT').textContent = { photo: '프로필 사진', name: '이름', phrase: '홈 문구', birth: '생일' }[k];
@@ -841,10 +858,10 @@ function editP(k) {
     return pop('pf');
   }
   const ph = k === 'phrase';
-  B.innerHTML = (ph ? '<textarea class="tx" rows="2" maxlength="40" aria-label="홈 문구"></textarea><p class="msg">홈 화면 맨 위에 나와요. 줄을 바꾸면 두 줄로 보여요.</p>' : '<input class="tx" maxlength="12" autocomplete="off" aria-label="이름"><p class="msg">홈 문구에 이름이 있으면 함께 바뀌어요.</p>') + '<button class="main">저장</button>';
+  B.innerHTML = (ph ? '<textarea class="tx" rows="2" maxlength="40" aria-label="홈 문구"></textarea><p class="msg">홈 화면 이름 아래에 나와요. 줄을 바꾸면 두 줄로 보여요.</p>' : '<div class="nm"><input class="tx" maxlength="12" autocomplete="off" aria-label="이름"><span>님</span></div><p class="msg">홈 화면 문구 위에 나와요. 님은 저절로 붙어요.</p>') + '<button class="main">저장</button>';
   const i = B.querySelector('.tx'), go = B.querySelector('.main'); i.value = P[k];
-  i.oninput = () => { go.disabled = !i.value.trim(); };
-  const save = () => { const v = i.value.trim().replace(/\n{2,}/g, '\n'); if (!v) return; keepP(ph ? { phrase: v } : { name: v, phrase: P.phrase.split(P.name).join(v).slice(0, 40) }, ph ? '홈 문구를 바꿨어요' : '이름을 바꿨어요'); };
+  i.oninput = () => { go.disabled = !(ph ? i.value.trim() : bare(i.value)); };
+  const save = () => { const v = ph ? i.value.trim().replace(/\n{2,}/g, '\n') : bare(i.value); if (!v) return; keepP(ph ? { phrase: v } : { name: v }, ph ? '홈 문구를 바꿨어요' : '이름을 바꿨어요'); };
   go.onclick = save; if (!ph) i.onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) save(); };
   pop('pf');
 }
@@ -878,6 +895,42 @@ function photoP(src) {
       if ($('pf').open) photoP(o);
     } catch { f.value = ''; toast('이 사진은 열 수 없어요. 다른 사진을 골라 주세요.'); } finally { URL.revokeObjectURL(url); }
   };
+}
+/* ───────── 생일 축하: 해마다 생일날 처음 열 때 한 번 ───────── */
+// 2월 29일생은 윤년이 아니면 2월 28일에 축하
+function isBday() {
+  if (!P.birth) return false; const t = today(), b = P.birth.slice(5), y = +t.slice(0, 4);
+  return t.slice(5) === (b === '02-29' && new Date(y, 1, 29).getMonth() !== 1 ? '02-28' : b);
+}
+function bday(force) {
+  if (!isBday() || $('splash') || !$('guide').hidden || document.querySelector('dialog[open]')) return;
+  if (!force && pref.get('bday') === today()) return;
+  pref.set('bday', today());
+  const h = $('bdT'); h.textContent = P.name + '님,'; h.append(document.createElement('br'), '생일 축하해요!');
+  pop('bday'); confetti();
+}
+function confetti() {
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  const c = $('bdC'), g = c.getContext('2d'), k = Math.min(2, devicePixelRatio || 1), W = c.clientWidth, H = c.clientHeight, R = Math.random;
+  const C = ['#ff5a5f', '#ffb83d', '#7ed957', '#3d8bff', '#b06cf5', '#ff8a1f']; let ps = [], last = 0, next = 0;
+  c.width = W * k; c.height = H * k; g.lineCap = 'round';
+  const burst = () => { for (let i = 0; i < 120; i++) { const a = R() * 6.283, v = 140 + R() * 620, t = R(); ps.push({ x: W / 2, y: H * .42, vx: Math.cos(a) * v * .75, vy: Math.sin(a) * v - 190, w: 5 + R() * 6, h: 5 + R() * 11, a: R() * 6.283, s: (R() - .5) * 9, f: R() * 6.283, q: 4 + R() * 7, c: C[i % 6], t: t < .72 ? 0 : t < .9 ? 1 : 2 }); } };
+  const step = now => {
+    if (!$('bday').open) { g.clearRect(0, 0, c.width, c.height); return; }
+    const d = Math.min(.04, (now - (last || now)) / 1000); last = now;
+    if (now >= next) { burst(); next = now + 3200; }
+    g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, W, H);
+    ps = ps.filter(p => p.y < H + 30);
+    for (const p of ps) {
+      const m = Math.pow(.22, d); p.vx *= m; p.vy = p.vy * m + 420 * d; p.x += (p.vx + Math.sin(p.f) * 22) * d; p.y += p.vy * d; p.a += p.s * d; p.f += p.q * d;
+      g.save(); g.translate(p.x, p.y); g.rotate(p.a); g.fillStyle = g.strokeStyle = p.c;
+      if (!p.t) { g.scale(1, Math.cos(p.f)); g.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); }
+      else { g.lineWidth = p.t === 1 ? 2.2 : 3.5; const n = p.t === 1 ? 5 : 8; g.beginPath(); for (let i = 0; i <= 12; i++) g[i ? 'lineTo' : 'moveTo']((i - 6) * (p.t === 1 ? 1.6 : 2.6), Math.sin(i * (p.t === 1 ? 1.1 : .55) + p.f * .5) * n * .6); g.stroke(); }
+      g.restore();
+    }
+    requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
 }
 $('csvBtn').onclick = () => { renderBak(); pop('csv'); };
 
@@ -965,10 +1018,9 @@ function renderStrip() {
   const s = $('strip'); let h = '';
   if (broken) h = '이 브라우저에서는 기록을 저장할 수 없어요. 사파리나 크롬의 일반 창으로 열어 주세요.';
   else if (PHONE && !installed()) h = `${KAKAO ? '카톡 안에서는 기록이 사라질 수 있어요. ' : ''}사파리/크롬으로 열어 '홈 화면에 추가'해서 쓰세요. <b>방법 보기</b>`;
-  else if (due() && (S.tab === 'rec' || S.tab === 'home')) h = `${lastBackup ? `마지막 백업이 ${ago(lastBackup)}일 전이에요.` : '아직 백업한 적이 없어요.'} <b>백업하기</b>`;
-  s.innerHTML = h; s.hidden = !h; s.dataset.k = PHONE && !installed() ? 'guide' : 'bak';
+  s.innerHTML = h; s.hidden = !h;
 }
-$('strip').onclick = () => { if (broken) return; if ($('strip').dataset.k === 'guide') guide(); else { S.tab = 'bak'; render(); } };
+$('strip').onclick = () => { if (!broken) guide(); };
 function guide() {
   $('gcal').innerHTML = Array.from({ length: 14 }, (_, i) => `<i class="${[1, 2, 3, 4, 8, 9, 10, 12, 13].includes(i) ? 'w' : ''}"></i>`).join('');
   const st = [KAKAO ? ['사파리나 크롬으로 열기', '아래 버튼을 누르세요. 안 열리면 카톡 화면의 메뉴에서 다른 브라우저로 열어 주세요.'] : [IOS ? '사파리로 열기' : '크롬으로 열기', '카톡 안에서 열면 기록이 사라질 수 있어요.'],
@@ -985,7 +1037,7 @@ $('gmain').onclick = async () => {
   if (prompt) { const p = prompt; prompt = null; p.prompt(); const r = await p.userChoice.catch(() => null); if (r?.outcome === 'accepted') toast('홈 화면에 추가했어요. 이제 그 아이콘으로 열어 주세요.'); guide(); return; }
   toast(await copyText(link()) ? '링크 주소를 복사했어요' : '복사가 막혔어요. 주소창의 주소를 복사해 주세요.');
 };
-$('gskip').onclick = () => { $('guide').hidden = true; pref.set('guide', '1'); };
+$('gskip').onclick = () => { $('guide').hidden = true; pref.set('guide', '1'); bday(); };
 $('guideBtn').onclick = guide;
 
 /* ───────── 누르기 ───────── */
@@ -1026,12 +1078,12 @@ $('yTitle').onclick = () => {
 };
 $('goToday').onclick = () => { $('pick').close(); const t = today(); goMonth(+t.slice(0, 4), +t.slice(5, 7), t); };
 // 자정이 지난 뒤 다시 열면 오늘 날짜로 맞춤
-document.addEventListener('visibilitychange', () => { if (!document.hidden && shownDay !== today()) { const o = shownDay; shownDay = today(); if (S.sel === o && !$('edit').open) goMonth(+shownDay.slice(0, 4), +shownDay.slice(5, 7), shownDay); else render(); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && shownDay !== today()) { const o = shownDay; shownDay = today(); if (S.sel === o && !$('edit').open) goMonth(+shownDay.slice(0, 4), +shownDay.slice(5, 7), shownDay); else render(); } if (!document.hidden) bday(); });
 wide.addEventListener?.('change', () => { if ($('edit').open) $('edit').close(); render(); });
 
 /* ───────── 시작 화면: 움직임이 끝나면 저절로 앱으로 넘어감 (눌러서 건너뛰기도 됨) ───────── */
 {
-  const sp = $('splash'), done = () => { sp.remove(); document.querySelector('meta[name=theme-color]').content = '#fafbfd'; };
+  const sp = $('splash'), done = () => { if (!sp.isConnected) return; sp.remove(); bday(); document.querySelector('meta[name=theme-color]').content = '#fafbfd'; };
   sp.addEventListener('animationend', e => { if (e.animationName === 'spOut') done(); });
   sp.addEventListener('click', done);
   setTimeout(() => { if (sp.isConnected) done(); }, 3000);
@@ -1042,6 +1094,7 @@ wide.addEventListener?.('change', () => { if ($('edit').open) $('edit').close();
   try { await load(); } catch (e) { broken = true; }
   render();
   if (PHONE && !installed() && !pref.get('guide')) guide();
+  bday();
   if ('serviceWorker' in navigator && location.protocol === 'https:' || location.hostname === 'localhost') navigator.serviceWorker?.register('./sw.js').catch(() => {});
 })();
 }
