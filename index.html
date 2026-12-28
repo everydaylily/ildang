@@ -340,6 +340,7 @@ pre{margin:0;padding:16px;border-radius:14px;background:var(--bg);font:inherit;f
 .bc p{font-size:17px;color:var(--mute);padding:0 20px;overflow-wrap:anywhere}.bc h2{font-size:25px;line-height:1.35;letter-spacing:-.6px;padding:0 20px;overflow-wrap:anywhere}.bc h2+p{margin:10px 0 26px}
 .bc .main{height:58px;border-radius:0;display:block}
 @media(prefers-reduced-motion:reduce){.bc{animation:none}}
+.lk{display:flex;align-items:center;gap:10px;margin:8px 0 4px;padding:10px 10px 10px 14px;border-radius:14px;background:#f1f4f9}.lk span{flex:1;min-width:0;font-size:14px;line-height:1.35;overflow-wrap:anywhere;-webkit-user-select:text;user-select:text}.lk .soft{flex:none;padding:0 14px;background:#fff}
 .bh{display:flex;align-items:center;gap:2px}.bh .arrow{margin-top:14px}
 @media(min-width:900px){#set .scroll,#bak .scroll{max-width:640px}}
 </style>
@@ -403,7 +404,7 @@ pre{margin:0;padding:16px;border-radius:14px;background:var(--bg);font:inherit;f
    <div class="card pad">
     <div class="it"><div><b id="bakT">백업 파일 저장</b><p id="bakP"></p></div><button class="soft p" id="saveJson">저장</button></div>
     <div class="it"><div><b>백업 파일 불러오기</b><p>폰을 바꿨거나 기록이 사라졌을 때</p></div><button class="soft" id="loadJson">불러오기</button></div>
-   <details class="help"><summary>폰을 바꾸거나 잃어버렸을 때</summary><ol><li>새 폰에서 같은 링크를 열고 홈 화면에 추가하세요.</li><li id="helpWhere"></li><li>설정의 백업에서 <b>불러오기</b>를 누르고 가장 최근 <b>일당백업</b> 파일을 고르세요.</li></ol><p>마지막으로 백업한 날까지 돌아와요. 그 뒤에 일한 날은 다시 적어 주세요.</p></details>
+   <details class="help"><summary>폰을 바꾸거나 잃어버렸을 때</summary><ol><li>새 폰에서 아래 링크를 열고 홈 화면에 추가하세요.<div class="lk"><span id="lkT"></span><button class="soft" id="lkBtn">링크 복사</button></div></li><li id="helpWhere"></li><li>설정의 백업에서 <b>불러오기</b>를 누르고 가장 최근 <b>일당백업</b> 파일을 고르세요.</li></ol><p>마지막으로 백업한 날까지 돌아와요. 그 뒤에 일한 날은 다시 적어 주세요.</p></details>
    </div>
    <input type="file" id="file" accept=".json,application/json,text/plain" hidden>
   </div>
@@ -943,13 +944,18 @@ $('csvBtn').onclick = () => { renderBak(); pop('csv'); };
 const UA = navigator.userAgent, IOS = /iP(hone|ad|od)/.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const ANDROID = /Android/i.test(UA);
 const KAKAO = /KAKAOTALK/i.test(UA), PHONE = IOS || /Android/i.test(UA);
+const HOME = 'https://everydaylily.github.io/ildang/';   // 새 폰에서 다시 열 주소
+$('lkT').innerHTML = HOME.slice(8).replace('/', '<wbr>/');
+$('lkBtn').onclick = async () => toast(await copyText(HOME) ? '링크를 복사했어요. 카톡이나 메일에 붙여넣으세요.' : '복사가 막혔어요. 주소를 길게 눌러 복사해 주세요.');
 // 아이폰은 공유 창(파일에 저장), 그 밖은 바로 다운로드. 저장했으면 true
 async function saveFile(name, text, type, drive) {
   const blob = new Blob([text], { type });
   if ((IOS || (ANDROID && drive)) && navigator.canShare) {
     const f = new File([blob], name, { type });
     if (navigator.canShare({ files: [f] })) {
-      try { await navigator.share({ files: [f] }); return true; } catch (e) { if (e.name === 'AbortError') return false; }
+      // 백업은 앱 주소도 함께 보내서, 폰을 잃어버려도 메일만 있으면 되찾게 함
+      const m = { files: [f], text: `일당계산기 백업이에요.\n새 폰에서 이 주소를 열고 설정 → 백업 → 불러오기에서 첨부 파일을 고르세요.\n${HOME}` }, pay = drive && navigator.canShare(m) ? m : { files: [f] };
+      try { await navigator.share(pay); return true; } catch (e) { if (e.name === 'AbortError') return false; }
     }
   }
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); a.remove();
@@ -963,7 +969,7 @@ $('helpWhere').textContent = '메일이나 파일에 보관해 둔 백업 파일
 $('saveJson').onclick = async () => {
   if (inApp()) return;
   const rows = sorted(), at = Date.now();
-  const text = JSON.stringify({ app: 'ildang-calculator', version: 1, exportedAt: new Date(at).toISOString(), count: rows.length, total: total(rows), entries: rows.map(r => ({ date: r.date, amount: r.amount })), ...(P.at ? { profile: P } : {}) }, null, 1);
+  const text = JSON.stringify({ app: 'ildang-calculator', version: 1, link: HOME, exportedAt: new Date(at).toISOString(), count: rows.length, total: total(rows), entries: rows.map(r => ({ date: r.date, amount: r.amount })), ...(P.at ? { profile: P } : {}) }, null, 1);
   // 안드로이드 크롬은 .json 공유를 막아서 같은 내용을 .txt로 드라이브에 보냄. 불러오기는 둘 다 됨
   const ext = ANDROID ? 'txt' : 'json';
   if (!await saveFile(`일당백업_${today()}.${ext}`, text, ANDROID ? 'text/plain' : 'application/json', true)) return toast('백업하지 않았어요');
