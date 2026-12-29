@@ -317,6 +317,8 @@ pre{margin:0;padding:16px;border-radius:14px;background:var(--bg);font:inherit;f
 #rec .sum strong,#mon .sum strong{font-size:clamp(28px,8.7vw,34px);letter-spacing:-1.1px;line-height:1.22}
 @media(min-width:900px){#rec .sum{align-items:flex-start}#dayCard{display:none}.day small{order:1}.day.sel{border-color:#a9c6f7;background:#f7faff}}
 #sumL:empty{display:none}
+/* 기록과 연간의 합계 자리를 똑같이 맞춤 */
+#rec .sum{gap:0}#rec #sumL{margin-top:2px}.sum .lb{order:-2}@media(max-width:899px){#rec .sum{margin-bottom:22px}#rec .sum strong{line-height:1.32}#hero{padding-top:4px}#side .scroll{padding-top:0}}
 .ht.bd,.hcard h2 .ht.bd,.day i.bd,#rec .day.sel i.bd,#hols b.bd{color:#d02c6b}.li small .ht{font-weight:inherit}.ht.bd{white-space:nowrap}@media(max-width:899px){.day i.bd{font-size:9.6px;letter-spacing:-.9px}}
 /* 프로필·설정 */
 .hname{align-items:center;gap:14px}.hwho{flex:1;min-width:0}.hwho p{font-size:16px;font-weight:600;color:var(--deep);line-height:1.4;overflow-wrap:anywhere}.hname h1{white-space:pre-line;overflow-wrap:anywhere}.hname #hCloud{align-self:flex-start;flex:none}
@@ -366,7 +368,7 @@ pre{margin:0;padding:16px;border-radius:14px;background:var(--bg);font:inherit;f
    <h1><button class="title" id="title"></button></h1>
    <button class="arrow" data-mv="1" aria-label="다음 달"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
   </div>
-  <div class="sum"><div id="sumL"></div><strong id="sumR"></strong></div>
+  <div class="sum"><span class="lb" id="sumT"></span><div id="sumL"></div><strong id="sumR"></strong></div>
   <div class="tools">
    <div class="seg"><button data-mode="cal">달력</button><button data-mode="list">리스트</button></div>
    <button class="soft wide" data-go="set">설정</button>
@@ -672,7 +674,7 @@ function renderRec() {
   // 이달 공휴일: 같은 연휴는 한 줄로 묶음
   const hs = [], kinds = new Set(); for (let d = 1; d <= n; d++) { const k = iso(y, m, d); if (!dayName(k)) continue; hs.push(`<span><b${hol(k) ? '' : ' class="bd"'}>${d}일(${WK[dow(k)]})</b> ${dayName(k)}</span>`); if (hol(k)) kinds.add('공휴일'); if (fam(k)) kinds.add('생일'); }
   $('hols').innerHTML = hs.length ? `<em>${m}월 ${[...kinds].sort().join(' · ')}</em>${hs.join('')}` : ''; $('hols').hidden = cal || !hs.length;
-  $('sumL').innerHTML = diffText(y, m, M);
+  $('sumT').textContent = (M.cur ? '이번 달' : m + '월') + ' 누적'; $('sumL').innerHTML = diffText(y, m, M);
   $('sumR').textContent = won(M.sum) + '원';
 }
 function renderYear() {
