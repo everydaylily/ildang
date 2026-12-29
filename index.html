@@ -320,9 +320,12 @@ pre{margin:0;padding:16px;border-radius:14px;background:var(--bg);font:inherit;f
 #rec .sum strong,#mon .sum strong{font-size:clamp(28px,8.7vw,34px);letter-spacing:-1.1px;line-height:1.22}
 @media(min-width:900px){#rec .sum{align-items:flex-start}#dayCard{display:none}.day small{order:1}.day.sel{border-color:#a9c6f7;background:#f7faff}}
 #sumL:empty{display:none}
+/* 홈과 연간: 구역 사이를 모두 20px로, 홈 그래프는 아래 메뉴 위까지 채움 */
+@media(max-width:899px){.hname{padding:22px 14px 20px 20px}#home .scroll,#side .scroll{gap:20px;padding-top:0}#side .stats{margin-top:18px}.cm:nth-child(n+10) span:last-child{letter-spacing:-1.1px}
+ #home{--nb:max(12px,env(safe-area-inset-bottom) - 8px);--wb:clamp(126px,calc(100dvh - 505px - env(safe-area-inset-top) - var(--nb)),360px)}#home.nr{--wb:clamp(126px,calc(100dvh - 563px - env(safe-area-inset-top) - var(--nb)),360px)}#home .wk:not(.none) .wb{height:var(--wb)}#home .scroll::after{height:calc(86px + var(--nb));margin-top:-20px}}
 /* 기록과 연간의 합계 자리를 똑같이 맞춤 */
 #rec .sum{gap:0}#rec #sumL{margin-top:2px}.sum .lb{order:-2}@media(max-width:899px){#rec .sum{margin-bottom:22px}#rec .sum strong{line-height:1.32}#hero{padding-top:4px}#side .scroll{padding-top:0}}
-.ht.bd,.hcard h2 .ht.bd,.day i.bd,#rec .day.sel i.bd,#hols b.bd{color:#d02c6b}.li small .ht{font-weight:inherit}.ht.bd{white-space:nowrap}@media(max-width:899px){.day i.bd{font-size:9.6px;letter-spacing:-.9px}}
+.ht.bd,.hcard h2 .ht.bd,.day i.bd,#rec .day.sel i.bd,#hols b.bd{color:var(--blue)}.li small .ht{font-weight:inherit}.ht.bd{white-space:nowrap}@media(max-width:899px){.day i.bd{font-size:min(9.6px,2.45vw);letter-spacing:-.9px;word-spacing:1px}}
 /* 프로필·설정 */
 .hname{align-items:center;gap:14px}.hwho{flex:1;min-width:0}.hwho p{font-size:16px;font-weight:600;color:var(--deep);line-height:1.4;overflow-wrap:anywhere}.hname h1{white-space:pre-line;overflow-wrap:anywhere}.hname #hCloud{align-self:flex-start;flex:none}
 .hname h1 small{display:block;font-size:14px;font-weight:500;letter-spacing:0;color:var(--deep);margin-top:2px}
@@ -530,8 +533,8 @@ const hol = k => {
   holMap[y] ??= Object.fromEntries((HD[y] || '').split(' ').filter(Boolean).map(e => [e.slice(0, 4), HN[+e.slice(4)]]));
   return holMap[y][k.slice(5, 7) + k.slice(8)] || '';
 };
-// 해마다 표시하는 생일. 쉬는 날은 아니라서 날짜 색은 그대로 두고 이름만 분홍으로 보여줌
-const FAM = { '01-30': '순향이 생일', '02-23': '엄니 생신🩷', '03-06': '승철님 생일' };
+// 해마다 표시하는 생일. 쉬는 날은 아니라서 날짜 색은 그대로 두고 이름만 파랗게 보여줌
+const FAM = { '01-30': '순향이 생일', '02-23': '엄니 생신🩷', '03-06': '내 생일' };
 const fam = k => FAM[k.slice(5)] || '';
 const dayName = k => [hol(k), fam(k)].filter(Boolean).join(' · ');
 const nameHtml = k => [hol(k) && `<span class="ht">${hol(k)}</span>`, fam(k) && `<span class="ht bd">${fam(k)}</span>`].filter(Boolean).join(' · ');
@@ -651,7 +654,7 @@ function renderHome() {
   const safe = lastBackup && !changed(), c = $('hCloud');
   c.className = safe ? 'ok' : data.size || P.at ? 'todo' : ''; c.setAttribute('aria-label', safe ? '모두 백업됨, 백업 화면으로' : '백업 안 한 기록 있음, 백업 화면으로');
   c.innerHTML = cloud(safe);
-  $('hWeek').innerHTML = h; $('hWeek').classList.toggle('none', !w); $('hWeekSum').textContent = '이번 주 ' + won(w) + '원';
+  $('home').classList.toggle('nr', !r); $('hWeek').innerHTML = h; $('hWeek').classList.toggle('none', !w); $('hWeekSum').textContent = '이번 주 ' + won(w) + '원';
 }
 const rowHtml = r => `<button class="li" data-row="${r.date}"><span><span class="${col(r.date)}">${show(r.date)}</span>${dayName(r.date) ? `<small>${nameHtml(r.date)}</small>` : ''}</span><b>${won(r.amount)}원</b>${CHEV}</button>`;
 const daysText = (m, M) => `<span>${m}월 근무 ${M.rows.length}일</span>`;
@@ -695,7 +698,7 @@ function renderYear() {
   let best = -1; ms.forEach((x, i) => { if (x.sum && (best < 0 || x.sum > ms[best].sum)) best = i; });
   const at = (best + .5) / 12 * 100, side = best < 3 ? 'left:6px' : best > 8 ? 'right:6px' : `left:${at}%;transform:translateX(-50%)`;
   $('chart').innerHTML = ms.map((x, i) => `<span class="cm${i === best ? ' top' : ''}"><span class="pl"><i style="height:${H(x.sum)}%"></i><i class="p" style="height:${H(x.prevSum)}%"></i></span><span>${i + 1}월</span></span>`).join('') + (best < 0 ? '' : `<span class="peak" style="${side}">${won(ms[best].sum)}원</span>`);
-  $('months').innerHTML = ms.map((x, i) => `<button class="mo" data-m="${i + 1}" aria-label="${i + 1}월 ${won(x.sum)}원${x.diff === null ? '' : ', 전년보다 ' + signed(x.diff) + '원'}"><span>${i + 1}월</span><span><b>${won(x.sum)}원</b>${x.diff ? `<em class="${x.diff > 0 ? 'up' : 'dn'}">전년보다 ${signed(x.diff)}원</em>` : ''}</span>${x.sum ? CHEV : '<u>–</u>'}</button>`).reverse().join('');
+  $('months').innerHTML = ms.map((x, i) => `<button class="mo" data-m="${i + 1}" aria-label="${i + 1}월 ${won(x.sum)}원${x.diff === null ? '' : ', 전년보다 ' + signed(x.diff) + '원'}"><span>${i + 1}월</span><span><b>${won(x.sum)}원</b>${x.diff ? `<em class="${x.diff > 0 ? 'up' : 'dn'}">전년보다 ${signed(x.diff)}원</em>` : ''}</span>${x.sum ? CHEV : '<u>–</u>'}</button>`).join('');
 }
 const ago = ts => Math.max(0, Math.floor((Date.now() - ts) / 864e5));
 const changed = () => { if (P.at > lastBackup) return true; for (const r of data.values()) if (r.updatedAt > lastBackup) return true; return false; };
