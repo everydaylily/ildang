@@ -961,9 +961,7 @@ async function saveFile(name, text, type, drive) {
   if ((IOS || (ANDROID && drive)) && navigator.canShare) {
     const f = new File([blob], name, { type });
     if (navigator.canShare({ files: [f] })) {
-      // 백업은 앱 주소도 함께 보내서, 폰을 잃어버려도 메일만 있으면 되찾게 함
-      const m = { files: [f], text: `일당계산기 백업이에요.\n새 폰에서 이 주소를 열고 설정 → 백업 → 불러오기에서 첨부 파일을 고르세요.\n${HOME}` }, pay = drive && navigator.canShare(m) ? m : { files: [f] };
-      try { await navigator.share(pay); return true; } catch (e) { if (e.name === 'AbortError') return false; }
+      try { await navigator.share({ files: [f] }); return true; } catch (e) { if (e.name === 'AbortError') return false; }
     }
   }
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); a.remove();
