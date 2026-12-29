@@ -71,7 +71,6 @@ svg{fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-l
 .li svg{width:16px;height:16px;margin-left:8px;color:#a3abb8}
 .li small{display:block;font-size:13px;line-height:17px;color:var(--sun);margin-top:-2px}
 .ht,.hcard h2 .ht{color:var(--sun);font-weight:600}
-#hols{flex:none;display:flex;flex-wrap:wrap;gap:2px 14px;padding:0 8px;font-size:14px;color:var(--mute)}#hols em{font-style:normal;font-weight:600;width:100%;color:var(--ink)}#hols b{color:var(--sun);font-weight:600}
 .empty{padding:36px 8px;text-align:center;color:var(--mute)}
 .sum{flex:none;margin:4px 10px 8px;padding:13px 18px;border-radius:18px;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:10px}
 .sum div{font-size:14px;line-height:1.45}
@@ -278,7 +277,7 @@ pre{margin:0;padding:16px;border-radius:14px;background:var(--bg);font:inherit;f
 .help{padding:0;border-top:1px solid var(--line)}#bak .it:has(+.help){border:0}.help summary{min-height:64px;font-size:17px}.help summary::after{height:40px;line-height:40px;padding:0 17px;border-radius:20px;background:#f0f2f6}
 #mon .sum{padding:0}
 @media(max-width:899px){
- .scroll{scroll-padding-bottom:calc(100px + env(safe-area-inset-bottom))}#list,#hols{margin:0 10px}#hols{padding:0}#addBtn{margin:0 10px;height:48px}
+ .scroll{scroll-padding-bottom:calc(100px + env(safe-area-inset-bottom))}#list{margin:0 10px}#addBtn{margin:8px 10px 12px;height:48px}
  .scroll,#bak .scroll,#set .scroll{padding-bottom:0}.scroll::after{content:"";display:block;flex:none;height:calc(100px + env(safe-area-inset-bottom))}.scroll>*{flex-shrink:0}
  #bak .scroll,#set .scroll{display:block;overscroll-behavior:auto;touch-action:pan-y}#bak .scroll>*+*,#set .scroll>*+*{margin-top:10px}#bak .plain{display:block;width:100%}
  nav{position:fixed;left:14px;right:14px;bottom:max(12px,calc(env(safe-area-inset-bottom) - 8px));padding:0 10px;border-radius:34px;background:rgba(255,255,255,.86);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:0 4px 24px rgba(24,39,75,.14),inset 0 0 0 1px rgba(255,255,255,.7);z-index:3}
@@ -325,7 +324,7 @@ pre{margin:0;padding:16px;border-radius:14px;background:var(--bg);font:inherit;f
  #home{--nb:max(12px,env(safe-area-inset-bottom) - 8px);--wb:clamp(126px,calc(100dvh - 505px - env(safe-area-inset-top) - var(--nb)),360px)}#home.nr{--wb:clamp(126px,calc(100dvh - 563px - env(safe-area-inset-top) - var(--nb)),360px)}#home .wk:not(.none) .wb{height:var(--wb)}#home .scroll::after{height:calc(86px + var(--nb));margin-top:-20px}}
 /* 기록과 연간의 합계 자리를 똑같이 맞춤 */
 #rec .sum{gap:0}#rec #sumL{margin-top:2px}.sum .lb{order:-2}@media(max-width:899px){#rec .sum{margin-bottom:22px}#rec .sum strong{line-height:1.32}#hero{padding-top:4px}#side .scroll{padding-top:0}}
-.ht.bd,.hcard h2 .ht.bd,.day i.bd,#rec .day.sel i.bd,#hols b.bd{color:var(--blue)}.li small .ht{font-weight:inherit}.ht.bd{white-space:nowrap}@media(max-width:899px){.day i.bd{font-size:min(9.6px,2.45vw);letter-spacing:-.9px;word-spacing:1px}}
+.ht.bd,.hcard h2 .ht.bd,.day i.bd,#rec .day.sel i.bd{color:var(--blue)}.li small .ht{font-weight:inherit}.ht.bd{white-space:nowrap}@media(max-width:899px){.day i.bd{font-size:min(9.6px,2.45vw);letter-spacing:-.9px;word-spacing:1px}}
 /* 프로필·설정 */
 .hname{align-items:center;gap:14px}.hwho{flex:1;min-width:0}.hwho p{font-size:16px;font-weight:600;color:var(--deep);line-height:1.4;overflow-wrap:anywhere}.hname h1{white-space:pre-line;overflow-wrap:anywhere}.hname #hCloud{align-self:flex-start;flex:none}
 .hname h1 small{display:block;font-size:14px;font-weight:500;letter-spacing:0;color:var(--deep);margin-top:2px}
@@ -386,7 +385,6 @@ pre{margin:0;padding:16px;border-radius:14px;background:var(--bg);font:inherit;f
    </div>
    <div class="card" id="dayCard" aria-live="polite"></div>
    <button class="soft phone" id="addBtn" style="flex:none">일당 적기</button>
-   <div id="hols"></div>
    <div class="card" id="list"></div>
   </div>
  </section>
@@ -678,8 +676,6 @@ function renderRec() {
     : `<div class="dl"><div class="dlabel">${show(sel)}${holTag(sel)}</div><div class="damt${r ? '' : ' none'}">${r ? won(r.amount) + '원' : '기록 없음'}</div></div><div class="row">${r ? '<button class="main" data-edit>수정</button><button class="del" data-del>삭제</button>' : '<button class="main" data-edit>일당 입력</button>'}</div>`;
   $('list').innerHTML = M.rows.length ? M.rows.map(rowHtml).join('') : `<p class="empty">${m}월에는 아직 적은 일당이 없어요.</p>`;
   // 이달 공휴일: 같은 연휴는 한 줄로 묶음
-  const hs = [], kinds = new Set(); for (let d = 1; d <= n; d++) { const k = iso(y, m, d); if (!dayName(k)) continue; hs.push(`<span><b${hol(k) ? '' : ' class="bd"'}>${d}일(${WK[dow(k)]})</b> ${dayName(k)}</span>`); if (hol(k)) kinds.add('공휴일'); if (fam(k)) kinds.add('생일'); }
-  $('hols').innerHTML = hs.length ? `<em>${m}월 ${[...kinds].sort().join(' · ')}</em>${hs.join('')}` : ''; $('hols').hidden = cal || !hs.length;
   $('sumT').textContent = (M.cur ? '이번 달' : m + '월') + ' 누적'; $('sumL').innerHTML = diffText(y, m, M);
   $('sumR').textContent = won(M.sum) + '원';
 }
