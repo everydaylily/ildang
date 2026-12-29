@@ -231,12 +231,15 @@ pre{margin:0;padding:16px;border-radius:14px;background:var(--bg);font:inherit;f
 /* 손가락으로 쓰는 화면에서는 선택 테두리(네모 박스)를 전부 숨김 */
 @media(hover:none),(pointer:coarse){*,*:focus,*:focus-visible,.date:focus-within,.amt:focus-within,.rail:focus-visible .knob{outline:0!important}}
 #splash{position:fixed;inset:0;z-index:99;background:var(--blue);display:flex;align-items:center;justify-content:center;padding-bottom:16vh;color:#fff;animation:spOut .3s ease 1.65s forwards}
-#splash svg{flex:none;width:84px;height:84px;stroke:none;animation:spIcon .3s cubic-bezier(.5,0,.2,1) .5s forwards}
-#splash b{overflow:hidden;white-space:nowrap;max-width:0;opacity:0;font-size:31px;line-height:44px;letter-spacing:-1px;animation:spName .4s cubic-bezier(.2,.7,.2,1) .75s forwards}
-@keyframes spIcon{to{width:40px;height:40px}}
-@keyframes spName{30%{opacity:1}to{max-width:200px;opacity:1;padding-left:12px}}
+/* 크기(width)를 바꾸면 아이폰에서 큰 아이콘의 끝줄이 잔상으로 남음. 자리는 처음부터 고정하고 transform·opacity만 움직임 */
+.sl{display:flex;align-items:center;gap:12px;transform:translateX(calc(50% - 20px));will-change:transform;animation:spRow .4s cubic-bezier(.2,.7,.2,1) .75s forwards}
+.si{flex:none;width:84px;height:84px;margin:-22px;will-change:transform;animation:spIcon .3s cubic-bezier(.5,0,.2,1) .5s forwards}.si svg{display:block;width:100%;height:100%;stroke:none}
+#splash b{white-space:nowrap;opacity:0;font-size:31px;line-height:44px;letter-spacing:-1px;transform:translateX(-16px);will-change:transform,opacity;animation:spName .35s cubic-bezier(.2,.7,.2,1) .8s forwards}
+@keyframes spIcon{to{transform:scale(.4762)}}
+@keyframes spRow{to{transform:none}}
+@keyframes spName{to{opacity:1;transform:none}}
 @keyframes spOut{to{opacity:0;visibility:hidden}}
-@media(prefers-reduced-motion:reduce){#splash svg{animation:none;width:40px;height:40px}#splash b{animation:none;max-width:none;opacity:1;padding-left:12px}#splash{animation-delay:.8s}}
+@media(prefers-reduced-motion:reduce){.si{animation:none;transform:scale(.4762)}.sl{animation:none;transform:none}#splash b{animation:none;opacity:1;transform:none}#splash{animation-delay:.8s}}
 @media(max-width:350px){.seg button{padding:0 12px}.soft{padding:0 10px}}
 
 /* ───── 깔끔한 흰 화면: 파란색은 누르는 곳과 강조에만 ───── */
@@ -349,7 +352,7 @@ pre{margin:0;padding:16px;border-radius:14px;background:var(--bg);font:inherit;f
 </style>
 </head>
 <body data-tab="home">
-<div id="splash" role="img" aria-label="일당계산기"><svg viewBox="0 0 113 113" aria-hidden="true"><rect x="0" y="0" width="33" height="33" rx="7" fill="#5a8cec"/><rect x="40" y="0" width="33" height="33" rx="7" fill="#fff"/><rect x="80" y="0" width="33" height="33" rx="7" fill="#fff"/><rect x="0" y="40" width="33" height="33" rx="7" fill="#fff"/><rect x="40" y="40" width="33" height="33" rx="7" fill="#fff"/><rect x="80" y="40" width="33" height="33" rx="7" fill="#5a8cec"/><rect x="0" y="80" width="33" height="33" rx="7" fill="#fff"/><rect x="40" y="80" width="33" height="33" rx="7" fill="#fff"/><rect x="80" y="80" width="33" height="33" rx="7" fill="#fff"/><path d="M88 97l6.500 6.500 11-13" fill="none" stroke="#2563dc" stroke-width="4.800" stroke-linecap="round" stroke-linejoin="round"/></svg><b>일당계산기</b></div>
+<div id="splash" role="img" aria-label="일당계산기"><div class="sl"><span class="si"><svg viewBox="0 0 113 113" aria-hidden="true"><rect x="0" y="0" width="33" height="33" rx="7" fill="#5a8cec"/><rect x="40" y="0" width="33" height="33" rx="7" fill="#fff"/><rect x="80" y="0" width="33" height="33" rx="7" fill="#fff"/><rect x="0" y="40" width="33" height="33" rx="7" fill="#fff"/><rect x="40" y="40" width="33" height="33" rx="7" fill="#fff"/><rect x="80" y="40" width="33" height="33" rx="7" fill="#5a8cec"/><rect x="0" y="80" width="33" height="33" rx="7" fill="#fff"/><rect x="40" y="80" width="33" height="33" rx="7" fill="#fff"/><rect x="80" y="80" width="33" height="33" rx="7" fill="#fff"/><path d="M88 97l6.500 6.500 11-13" fill="none" stroke="#2563dc" stroke-width="4.800" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b>일당계산기</b></div></div>
 <div id="app">
  <button class="strip" id="strip" hidden></button>
 
